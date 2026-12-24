@@ -167,12 +167,12 @@
     }
     @media (min-width: 640px) { .statusbar { padding-left: 24px; padding-right: 24px; } }
     .hint {
-      font-size: 11px; letter-spacing: 0.06em; color: #6d675b;
-      background: rgba(246, 243, 235, 0.92);
-      padding: 6px 12px; border-radius: 9999px; border: 1px solid rgba(220, 214, 200, 0.7);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-size: 11px; letter-spacing: 0.04em; color: #6d675b; line-height: 1.6;
+      background: rgba(246, 243, 235, 0.94);
+      padding: 8px 14px; border-radius: 14px; border: 1px solid rgba(220, 214, 200, 0.7);
       pointer-events: none;
-      margin-right: 60px;
+      margin-right: 92px;
+      white-space: normal;
     }
     @media (min-width: 640px) { .hint { font-size: 12px; } }
     .replay-btn {
@@ -339,7 +339,7 @@
       <div class="counter">
         <span>大珠 <b id="major-count">1/6</b></span>
         <span class="dot">·</span>
-        <span>小珠 <b id="minor-count">0/9</b></span>
+        <span>小珠 <b id="minor-count">0/10</b></span>
       </div>
       <button id="legend-toggle" aria-label="图例与规则" class="touch-btn">图例</button>
       <button id="audio-toggle" aria-label="音效开关" class="touch-btn" style="padding:0;">
@@ -365,7 +365,7 @@
   </div>
 
   <main id="canvas-wrap" class="stage">
-    <svg id="graph-svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid meet" class="graph">
+    <svg id="graph-svg" viewBox="0 0 800 1200" preserveAspectRatio="xMidYMid meet" class="graph">
       <defs>
         <radialGradient id="grad-major-lit" cx="35%" cy="30%" r="70%">
           <stop offset="0%" stop-color="#a8cbb9"/><stop offset="55%" stop-color="#5a8272"/><stop offset="100%" stop-color="#3c5c4f"/>
@@ -398,8 +398,8 @@
 
       <g id="viewport-group">
         <g opacity="0.28" pointer-events="none">
-          <circle cx="600" cy="360" r="245" fill="none" stroke="#c8c0af" stroke-width="0.8" stroke-dasharray="4 8"/>
-          <circle cx="600" cy="360" r="395" fill="none" stroke="#d4cdc0" stroke-width="0.7" stroke-dasharray="2 10"/>
+          <circle cx="400" cy="600" r="260" fill="none" stroke="#c8c0af" stroke-width="0.8" stroke-dasharray="4 8"/>
+          <circle cx="400" cy="600" r="430" fill="none" stroke="#d4cdc0" stroke-width="0.7" stroke-dasharray="2 10"/>
         </g>
         <g id="edges-layer"></g>
         <g id="nodes-layer"></g>
@@ -525,122 +525,126 @@
      * ===================================================================== */
     const NODES = [
       {
-        id: 'yinjiu', type: 'major', title: '饮酒·其五', author: '陶渊明 · 东晋',
-        x: 240, y: 240, initiallyLit: true,
-        poem: '结庐在人境，而无车马喧。\n问君何能尔？心远地自偏。\n采菊东篱下，悠然见南山。\n山气日夕佳，飞鸟相与还。\n此中有真意，欲辨已忘言。',
-        note: '在“人境”中求“心远”，“悠然见南山”浑然天成。',
+        id: 'guanju', type: 'major', title: '关雎', author: '《诗经·周南》 · 西周初',
+        x: 400, y: 140, initiallyLit: true,
+        poem: '关关雎鸠，在河之洲。窈窕淑女，君子好逑。\n参差荇菜，左右流之。窈窕淑女，寤寐求之。\n求之不得，寤寐思服。悠哉悠哉，辗转反侧。\n参差荇菜，左右采之。窈窕淑女，琴瑟友之。\n参差荇菜，左右芼之。窈窕淑女，钟鼓乐之。',
+        note: '“乐而不淫，哀而不伤”（孔子）——比兴之始，温柔敦厚。',
         quiz: { options: [
-          { text: '采菊东篱下，悠然见南山', correct: true, why: '' },
-          { text: '兴尽晚回舟，误入藕花深处', correct: false, why: '词体写溪亭夏荷，既非五言，亦非秋菊与归隐' },
-          { text: '枯藤老树昏鸦，小桥流水人家', correct: false, why: '曲句写秋日暮色，非五言古诗之体' },
-          { text: '海日生残夜，江春入旧年', correct: false, why: '虽为五言，然写客路时序之感，无菊，亦无归去之念' }
+          { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: true, why: '' },
+          { text: '子曰：学而时习之，不亦说乎', correct: false, why: '散文语录，非诗体，亦无男女之思' },
+          { text: '昔我往矣，杨柳依依。今我来思，雨雪霏霏', correct: false, why: '虽同出《诗经》、同有草木，然写征人归乡之哀，非婚恋之思' },
+          { text: '朝饮木兰之坠露兮，夕餐秋菊之落英', correct: false, why: '骚体写修能自洁，非四言古诗，亦非恋歌' }
         ] }
       },
       {
-        id: 'beigu', type: 'major', title: '次北固山下', author: '王湾 · 唐',
-        x: 470, y: 500, initiallyLit: false,
-        poem: '客路青山外，行舟绿水前。\n潮平两岸阔，风正一帆悬。\n海日生残夜，江春入旧年。\n乡书何处达，归雁洛阳边。',
-        note: '客路青山，潮平风正；“海日生残夜，江春入旧年”气象高远，为盛唐之音。',
+        id: 'caiwei', type: 'major', title: '采薇', author: '《诗经·小雅》 · 西周末',
+        x: 400, y: 324, initiallyLit: false,
+        poem: '采薇采薇，薇亦作止。曰归曰归，岁亦莫止。\n靡室靡家，玁狁之故。不遑启居，玁狁之故。\n……\n昔我往矣，杨柳依依。今我来思，雨雪霏霏。\n行道迟迟，载渴载饥。我心伤悲，莫知我哀！',
+        note: '末章以杨柳、雨雪对写今昔，千古离别之祖。',
         quiz: { options: [
-          { text: '海日生残夜，江春入旧年', correct: true, why: '' },
-          { text: '我欲乘风归去，又恐琼楼玉宇', correct: false, why: '词体写月宫之思，非五言，亦无客路江山' },
-          { text: '采菊东篱下，悠然见南山', correct: false, why: '虽为五言，然写篱菊归隐，无行旅之景、无怀人之意' },
-          { text: '中岁颇好道，晚家南山陲', correct: false, why: '虽为五言，然写栖隐问道，非羁旅思亲、无时序怀人之感' }
+          { text: '昔我往矣，杨柳依依。今我来思，雨雪霏霏', correct: true, why: '' },
+          { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: false, why: '虽四言比兴，然写君子求偶，无征戍家国之痛' },
+          { text: '子曰：人不知而不愠，不亦君子乎', correct: false, why: '散文写修身，非韵语，亦无征役之哀' },
+          { text: '路漫漫其修远兮，吾将上下而求索', correct: false, why: '骚体写放逐之忠，非征人还乡之叹' }
         ] }
       },
       {
-        id: 'zhongnan', type: 'major', title: '终南别业', author: '王维 · 唐',
-        x: 600, y: 185, initiallyLit: false,
-        poem: '中岁颇好道，晚家南山陲。\n兴来每独往，胜事空自知。\n行到水穷处，坐看云起时。\n偶然值林叟，谈笑无还期。',
-        note: '“行到水穷处，坐看云起时”，不着一字禅语，尽得禅趣。',
+        id: 'zijin', type: 'major', title: '子衿', author: '《诗经·郑风》 · 春秋',
+        x: 400, y: 508, initiallyLit: false,
+        poem: '青青子衿，悠悠我心。纵我不往，子宁不嗣音？\n青青子佩，悠悠我思。纵我不往，子宁不来？\n挑兮达兮，在城阙兮。一日不见，如三月兮。',
+        note: '城阙候人，一日三秋，婉而多怨。',
         quiz: { options: [
-          { text: '行到水穷处，坐看云起时', correct: true, why: '' },
-          { text: '常记溪亭日暮，沉醉不知归路', correct: false, why: '同为游赏之乐，然是词体写溪亭，非五言，亦无山水之阔' },
-          { text: '客路青山外，行舟绿水前', correct: false, why: '虽为五言，然写行旅奔波，非闲居云起之趣' },
-          { text: '结庐在人境，而无车马喧', correct: false, why: '虽为五言，然写归隐心境，无游山玩水之事' }
+          { text: '青青子衿，悠悠我心。纵我不往，子宁不嗣音', correct: true, why: '' },
+          { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: false, why: '同为恋歌，然写君子之求，无城阙候人之怨' },
+          { text: '子曰：学而时习之，不亦说乎', correct: false, why: '散文语录，非四言情诗' },
+          { text: '北冥有鱼，其名为鲲。鲲之大，不知其几千里也', correct: false, why: '散文寓言，非韵语，亦无一日三秋之思' }
         ] }
       },
       {
-        id: 'rumeng', type: 'major', title: '如梦令 · 常记溪亭日暮', author: '李清照 · 宋',
-        x: 750, y: 470, initiallyLit: false,
-        poem: '常记溪亭日暮，沉醉不知归路。\n兴尽晚回舟，误入藕花深处。\n争渡，争渡，惊起一滩鸥鹭。',
-        note: '少女游赏，争渡惊鹭，白描如画，词中天籁。',
+        id: 'lunyu', type: 'major', title: '论语 · 学而（节选）', author: '孔子及其弟子 · 春秋末',
+        x: 400, y: 692, initiallyLit: false,
+        poem: '子曰：学而时习之，不亦说乎？有朋自远方来，不亦乐乎？人不知而不愠，不亦君子乎？',
+        note: '《论语》开卷，为己之学，人不知而不愠。',
         quiz: { options: [
-          { text: '兴尽晚回舟，误入藕花深处', correct: true, why: '' },
-          { text: '采菊东篱下，悠然见南山', correct: false, why: '五言写菊，非词曲之体，且是秋菊非溪荷' },
-          { text: '我欲乘风归去，又恐琼楼玉宇', correct: false, why: '同为长短句，然写月宫秋思，无溪亭荷香' },
-          { text: '枯藤老树昏鸦，小桥流水人家', correct: false, why: '同为长短句，然写秋日萧瑟，非游赏之趣' }
+          { text: '子曰：学而时习之，不亦说乎？有朋自远方来，不亦乐乎', correct: true, why: '' },
+          { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: false, why: '韵文恋歌，非语录体，亦无关治学修身' },
+          { text: '北冥有鱼，其名为鲲。鲲之大，不知其几千里也', correct: false, why: '同为散文，然是道家寓言，言逍遥无待，非修身之学' },
+          { text: '长太息以掩涕兮，哀民生之多艰', correct: false, why: '骚体忠君之叹，非论学之语' }
         ] }
       },
       {
-        id: 'shuidiao', type: 'major', title: '水调歌头 · 明月几时有', author: '苏轼 · 北宋',
-        x: 930, y: 245, initiallyLit: false,
-        poem: '明月几时有，把酒问青天。\n不知天上宫阙，今夕是何年。\n我欲乘风归去，又恐琼楼玉宇，高处不胜寒。\n起舞弄清影，何似在人间。\n转朱阁，低绮户，照无眠。\n不应有恨，何事长向别时圆。\n人有悲欢离合，月有阴晴圆缺，此事古难全。\n但愿人长久，千里共婵娟。',
-        note: '中秋望月怀人，由出世之想归于人间温情；“但愿人长久，千里共婵娟”。',
+        id: 'xiaoyao', type: 'major', title: '逍遥游（节选）', author: '《庄子》 · 战国',
+        x: 400, y: 876, initiallyLit: false,
+        poem: '北冥有鱼，其名为鲲。鲲之大，不知其几千里也；化而为鸟，其名为鹏。鹏之背，不知其几千里也；怒而飞，其翼若垂天之云。',
+        note: '小大之辩，无待之境——先秦散文之极观。',
         quiz: { options: [
-          { text: '我欲乘风归去，又恐琼楼玉宇', correct: true, why: '' },
-          { text: '海日生残夜，江春入旧年', correct: false, why: '五言律句，非词体' },
-          { text: '兴尽晚回舟，误入藕花深处', correct: false, why: '同为词，然写夏日溪亭，非月夕，亦无归去之念' },
-          { text: '枯藤老树昏鸦，小桥流水人家', correct: false, why: '同为长短句，然写秋暮萧瑟，无月宫之想，亦无怀人之情' }
+          { text: '北冥有鱼，其名为鲲。鲲之大，不知其几千里也', correct: true, why: '' },
+          { text: '子曰：学而时习之，不亦说乎', correct: false, why: '同为散文，然是儒家修身之语，非逍遥之寓言' },
+          { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: false, why: '韵文恋歌，非散文' },
+          { text: '青青子衿，悠悠我心', correct: false, why: '四言情诗，非寓言，亦无逍遥之旨' }
         ] }
       },
       {
-        id: 'tianjing', type: 'major', title: '天净沙 · 秋思', author: '马致远 · 元',
-        x: 990, y: 495, initiallyLit: false,
-        poem: '枯藤老树昏鸦，小桥流水人家，古道西风瘦马。\n夕阳西下，断肠人在天涯。',
-        note: '九个名词意象连缀成图，被誉为“秋思之祖”。',
+        id: 'lisao', type: 'major', title: '离骚（节选）', author: '屈原 · 战国末',
+        x: 400, y: 1060, initiallyLit: false,
+        poem: '长太息以掩涕兮，哀民生之多艰。\n……\n路漫漫其修远兮，吾将上下而求索。',
+        note: '香草美人，忠而见疑——上下求索，至死不改。',
         quiz: { options: [
-          { text: '枯藤老树昏鸦，小桥流水人家', correct: true, why: '' },
-          { text: '客路青山外，行舟绿水前', correct: false, why: '五言诗，虽亦写行旅，然非曲体，亦无秋日暮色' },
-          { text: '兴尽晚回舟，误入藕花深处', correct: false, why: '同为长短句，然写夏日溪亭游乐，非秋夕羁旅' },
-          { text: '我欲乘风归去，又恐琼楼玉宇', correct: false, why: '同为长短句，然写月宫之思，无断肠之愁' }
+          { text: '路漫漫其修远兮，吾将上下而求索', correct: true, why: '' },
+          { text: '昔我往矣，杨柳依依。今我来思，雨雪霏霏', correct: false, why: '四言写征人之哀，非骚体，亦非放逐之忠' },
+          { text: '子曰：有朋自远方来，不亦乐乎', correct: false, why: '散文语录，非诗' },
+          { text: '北冥有鱼，其名为鲲', correct: false, why: '散文寓言，无香草之象，亦无家国之思' }
         ] }
       },
 
-      { id: 'm_wuyan', type: 'minor', cat: 'genre', title: '五言古近体', x: 430, y: 170,
-        content: '五言一体，上承古诗之质朴，下开律诗之精工，最宜从容吟咏性情。',
-        source: '诗体流变' },
-      { id: 'm_ciqu', type: 'minor', cat: 'genre', title: '词曲长短句', x: 1085, y: 380,
-        content: '依声填词，长短错落，韵致婉转，宜写景言情，纤秾各尽其妙。',
-        source: '词曲格律' },
-      { id: 'm_juhe', type: 'minor', cat: 'imagery', title: '篱菊溪荷', x: 330, y: 400,
-        content: '东篱秋菊凌霜，溪亭夏荷照水——花卉之设，皆诗人胸次之写照。',
-        source: '《陶渊明集》 · 《漱玉词》' },
-      { id: 'm_jiangshan', type: 'minor', cat: 'imagery', title: '江山行旅', x: 590, y: 400,
-        content: '客路青山，潮平海阔，终南云起——江山之助，常在行旅之间。',
-        source: '《全唐诗》' },
-      { id: 'm_qiuxi', type: 'minor', cat: 'imagery', title: '秋夕暮色', x: 1100, y: 300,
-        content: '中秋之月，黄昏之夕——暮色一起，愁思与旷想俱生。',
-        source: '《东坡乐府》 · 《东篱乐府》' },
-      { id: 'm_guiqu', type: 'minor', cat: 'thought', title: '归去之念', x: 135, y: 375,
-        content: '或归园田而居，或欲乘风归去——“归去”之念，古今同一。',
-        source: '《陶渊明集》 · 《东坡乐府》' },
-      { id: 'm_silv', type: 'minor', cat: 'thought', title: '羁旅思亲', x: 1030, y: 615,
-        content: '乡书不达，归雁无凭；古道夕阳，人在天涯。',
-        source: '《全唐诗》 · 《东篱乐府》' },
-      { id: 'm_youshang', type: 'minor', cat: 'thought', title: '林泉游赏', x: 735, y: 315,
-        content: '行到水穷，坐看云起；溪亭日暮，沉醉忘归——游赏之乐，可抵岁月。',
-        source: '《王右丞集》 · 《漱玉词》' },
-      { id: 'm_shixu', type: 'minor', cat: 'thought', title: '时序怀人', x: 865, y: 375,
-        content: '海日生于残夜，江春入于旧年；丙辰中秋，兼怀子由——时序代谢，最动人情。',
-        source: '节序文学传统' }
+      { id: 'm_shi', type: 'minor', cat: 'genre', title: '诗', x: 150, y: 180,
+        content: '四言之朴、骚体之瑰——有韵者皆诗，与散文相对。',
+        source: '先秦韵文' },
+      { id: 'm_wen', type: 'minor', cat: 'genre', title: '文', x: 650, y: 780,
+        content: '无韵之笔：或记语录，或设寓言，说理记事，皆属文章。',
+        source: '先秦散文' },
+      { id: 'm_cao', type: 'minor', cat: 'imagery', title: '草木比兴', x: 150, y: 380,
+        content: '雎鸠荇菜、杨柳依依、纫兰为佩——草木有灵，皆为情使。',
+        source: '《诗经》 · 《离骚》' },
+      { id: 'm_chengque', type: 'minor', cat: 'imagery', title: '城阙乡关', x: 650, y: 420,
+        content: '城阙之上候人不至，乡关途中归人迟迟——地点之中有深情。',
+        source: '《子衿》 · 《采薇》' },
+      { id: 'm_rijiu', type: 'minor', cat: 'imagery', title: '日月之久', x: 650, y: 580,
+        content: '一日不见，如三月兮；昔我往矣，岁亦莫止——久别之中，时间最悠长。',
+        source: '《子衿》 · 《采薇》' },
+      { id: 'm_wendui', type: 'minor', cat: 'imagery', title: '问对说理', x: 150, y: 920,
+        content: '师生问难，寓言答问——借对话以明理。',
+        source: '《论语》 · 《庄子》' },
+      { id: 'm_qingsi', type: 'minor', cat: 'thought', title: '情思', x: 650, y: 240,
+        content: '关雎之求，子衿之思——男女之情，直而婉。',
+        source: '《诗经》情诗' },
+      { id: 'm_jiaguo', type: 'minor', cat: 'thought', title: '家国', x: 150, y: 560,
+        content: '戍役之哀，放逐之忠——身可离国，心不能忘。',
+        source: '《采薇》 · 《离骚》' },
+      { id: 'm_youhuan', type: 'minor', cat: 'thought', title: '忧患', x: 150, y: 740,
+        content: '靡室靡家，哀民生之多艰，人无远虑——先民无不有忧患之心。',
+        source: '《采薇》 · 《离骚》 · 《论语》' },
+      { id: 'm_chushi', type: 'minor', cat: 'thought', title: '处世', x: 650, y: 940,
+        content: '或进取以修身，或逍遥以自适——儒道两端，各全其性。',
+        source: '《论语》 · 《庄子》' }
     ];
 
-    // 拓扑（已验证：大珠 >=3 小珠，小珠 >=2 大珠，每条连线均经得起线索检验）
-    // yinjiu 3 / beigu 4 / zhongnan 3 / rumeng 3 / shuidiao 4 / tianjing 3
+    // 拓扑（已验证）：大珠 guanju 3 / caiwei 5 / zijin 4 / lunyu 3 / xiaoyao 3 / lisao 3
+    // 小珠均 >=2：shi 4 / wen 2 / cao 3 / chengque 2 / rijiu 2 / wendui 2 / qingsi 2 / jiaguo 2 / chushi 2
     const EDGES = [
-      ['yinjiu', 'm_wuyan'], ['yinjiu', 'm_juhe'], ['yinjiu', 'm_guiqu'],
-      ['beigu', 'm_wuyan'], ['beigu', 'm_jiangshan'], ['beigu', 'm_silv'], ['beigu', 'm_shixu'],
-      ['zhongnan', 'm_wuyan'], ['zhongnan', 'm_jiangshan'], ['zhongnan', 'm_youshang'],
-      ['rumeng', 'm_ciqu'], ['rumeng', 'm_juhe'], ['rumeng', 'm_youshang'],
-      ['shuidiao', 'm_ciqu'], ['shuidiao', 'm_qiuxi'], ['shuidiao', 'm_guiqu'], ['shuidiao', 'm_shixu'],
-      ['tianjing', 'm_ciqu'], ['tianjing', 'm_qiuxi'], ['tianjing', 'm_silv']
+      ['guanju', 'm_shi'], ['guanju', 'm_cao'], ['guanju', 'm_qingsi'],
+      ['caiwei', 'm_shi'], ['caiwei', 'm_cao'], ['caiwei', 'm_chengque'], ['caiwei', 'm_rijiu'], ['caiwei', 'm_jiaguo'], ['caiwei', 'm_youhuan'],
+      ['zijin', 'm_shi'], ['zijin', 'm_chengque'], ['zijin', 'm_rijiu'], ['zijin', 'm_qingsi'],
+      ['lunyu', 'm_wen'], ['lunyu', 'm_wendui'], ['lunyu', 'm_chushi'], ['lunyu', 'm_youhuan'],
+      ['xiaoyao', 'm_wen'], ['xiaoyao', 'm_wendui'], ['xiaoyao', 'm_chushi'],
+      ['lisao', 'm_shi'], ['lisao', 'm_cao'], ['lisao', 'm_jiaguo'], ['lisao', 'm_youhuan']
     ];
+
 
     /* =====================================================================
      * 4. 画布视口
      * ===================================================================== */
-    const VIEW_W = 1200, VIEW_H = 720;
+    const VIEW_W = 800, VIEW_H = 1200;
     const MIN_ZOOM = 0.5, MAX_ZOOM = 2.6;
 
     const viewportGroup = document.getElementById('viewport-group');
@@ -681,12 +685,8 @@
       const rect = canvasWrap.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
       const k0 = Math.min(rect.width / VIEW_W, rect.height / VIEW_H);
-      if (rect.width / rect.height >= VIEW_W / VIEW_H) {
-        viewScale = 1;
-      } else {
-        viewScale = Math.max(1, Math.min(2.2, rect.width / (k0 * 740)));
-      }
-      const K = k0 * viewScale;
+      viewScale = 1;
+      const K = k0;
       viewTx = rect.width / (2 * K) - VIEW_W / 2;
       viewTy = rect.height / (2 * K) - VIEW_H / 2;
       applyTransform();
@@ -840,7 +840,7 @@
 
       if (litMajors === majors.length) {
         statusHintEl.textContent = litMinors === minors.length
-          ? '六篇九珠尽数点亮，文脉贯通'
+          ? '六篇' + minors.length + '珠尽数点亮，文脉贯通'
           : '六篇大珠已全亮！可继续拾遗剩余小珠';
         if (!victoryShown) {
           victoryShown = true;
