@@ -9,9 +9,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>缀珠集 · 古代文学文脉珠图</title>
   <!--
-    缀珠集 · 触屏优化版（大陆网络友好）
-    - 无任何外部 CDN / 字体 / 音频依赖，单文件离线可用
-    - 适配 iOS / Android 触屏：单指拖动、双指缩放、防双击缩放、防下拉刷新干扰
+    缀珠集 · 触屏优化版 v2
+    - 零外部依赖，单文件离线可用
+    - 修复底栏被手机浏览器工具栏遮挡
+    - 答题改革：无题干，凭已亮小珠线索择诗；干扰项各违背一条线索
+    - 拓扑修正：所有"诗-珠"连线均经得起线索检验
+    - 小珠不显示意象/文体/思想分类标签
   -->
   <style>
     :root {
@@ -24,7 +27,6 @@
       --jade: #5a8272;
       --amber: #b88a44;
       --cinnabar: #a64638;
-      --gold-line: #c4a362;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -36,11 +38,7 @@
       -webkit-touch-callout: none;
     }
 
-    html {
-      margin: 0;
-      padding: 0;
-      overscroll-behavior: none;
-    }
+    html { margin: 0; padding: 0; overscroll-behavior: none; }
 
     html, body {
       background-color: var(--paper-bg);
@@ -57,7 +55,6 @@
 
     body { position: fixed; inset: 0; }
 
-    /* 细腻宣纸纹理与淡淡晕染 */
     .paper-texture {
       background-color: var(--paper-bg);
       background-image:
@@ -66,7 +63,6 @@
         url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.045'/%3E%3C/svg%3E");
     }
 
-    /* ===== 珠子动画 ===== */
     @keyframes gentlePulse {
       0%, 100% { transform: scale(1); opacity: 0.78; }
       50% { transform: scale(1.09); opacity: 1; }
@@ -99,10 +95,7 @@
     @media (min-width: 640px) { .topbar { padding-left: 28px; padding-right: 28px; } }
 
     .brand { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
-    .brand h1 {
-      margin: 0; font-size: 19px; font-weight: 600;
-      letter-spacing: 0.2em; color: var(--ink-deep); line-height: 1.25;
-    }
+    .brand h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: 0.2em; color: var(--ink-deep); line-height: 1.25; }
     @media (min-width: 640px) { .brand h1 { font-size: 24px; } }
     .tagline { display: none; margin: 2px 0 0; font-size: 12px; letter-spacing: 0.16em; color: #7d776a; }
     @media (min-width: 640px) { .tagline { display: block; } }
@@ -124,6 +117,7 @@
       letter-spacing: 0.15em; line-height: 1.15; padding: 4px 6px;
       border-radius: 3px; background: rgba(166, 70, 56, 0.05);
     }
+    .seal-jade { border-color: #4b6b63; color: #4b6b63; background: rgba(75, 107, 99, 0.06); }
 
     .touch-btn {
       min-width: 44px; min-height: 44px;
@@ -148,11 +142,6 @@
     .legend.hidden { display: none; }
     .legend-head { display: flex; align-items: center; justify-content: space-between; font-weight: 600; color: var(--ink-deep); margin-bottom: 6px; }
     .legend-close { color: #857e70; background: none; border: none; font-size: 12px; padding: 6px; cursor: pointer; font-family: inherit; }
-    .legend-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-    .legend-tags span { padding: 2px 8px; border-radius: 4px; font-size: 12px; }
-    .tag-imagery { background: #e8efe9; color: #3d6154; }
-    .tag-genre { background: #f2eadc; color: #7a552a; }
-    .tag-thought { background: #f5e6e4; color: #7d342a; }
     .legend p { margin: 0; }
 
     /* ===== 主画布 ===== */
@@ -164,12 +153,17 @@
     .zoom-btn { font-size: 20px; font-weight: 500; padding: 0; }
     .zoom-reset-btn { font-size: 11px; }
 
-    /* ===== 底栏 ===== */
+    /* ===== 底栏（触屏上移，避开浏览器工具栏） ===== */
     .statusbar {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+      position: fixed; left: 0; right: 0; z-index: 20;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 4px 12px calc(10px + var(--safe-bottom));
+      padding: 4px 12px;
+      bottom: calc(10px + var(--safe-bottom));
       pointer-events: none;
+    }
+    @media (hover: none) and (pointer: coarse) {
+      .statusbar { bottom: calc(74px + var(--safe-bottom)); }
+      .zoombar { bottom: calc(132px + var(--safe-bottom)); }
     }
     @media (min-width: 640px) { .statusbar { padding-left: 24px; padding-right: 24px; } }
     .hint {
@@ -178,18 +172,25 @@
       padding: 6px 12px; border-radius: 9999px; border: 1px solid rgba(220, 214, 200, 0.7);
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
       pointer-events: none;
+      margin-right: 60px;
     }
     @media (min-width: 640px) { .hint { font-size: 12px; } }
     .replay-btn {
+      position: fixed; right: 12px;
+      bottom: calc(10px + var(--safe-bottom));
       pointer-events: auto; flex-shrink: 0;
       font-size: 12px; font-family: inherit; letter-spacing: 0.08em;
       padding: 0 14px; min-height: 40px; border-radius: 9999px;
       border: 1px solid var(--ink-faint); background: rgba(250, 248, 242, 0.94);
       color: #6d675b; cursor: pointer;
     }
+    @media (hover: none) and (pointer: coarse) {
+      .replay-btn { bottom: calc(74px + var(--safe-bottom)); }
+    }
+    @media (min-width: 640px) { .replay-btn { right: 24px; } }
     .replay-btn:active { background: #ece7da; }
 
-    /* ===== 弹窗（移动端底部抽屉 / 桌面居中） ===== */
+    /* ===== 弹窗 ===== */
     .overlay {
       position: fixed; inset: 0; z-index: 40;
       display: flex; align-items: flex-end; justify-content: center;
@@ -215,7 +216,6 @@
     .grabber { width: 40px; height: 4px; background: #d6cfc0; border-radius: 999px; margin: 0 auto 12px; }
     @media (min-width: 768px) { .grabber { display: none; } }
 
-    /* 弹窗内部通用 */
     .m-head { display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 1px solid #e5dfd2; padding-bottom: 12px; margin-bottom: 16px; }
     .m-head-center { align-items: center; }
     .m-title-row { display: flex; align-items: center; gap: 10px; }
@@ -230,7 +230,6 @@
       color: var(--ink-light); font-size: 24px; line-height: 1; padding: 4px 8px; font-family: inherit;
     }
     @media (hover: hover) { .m-close:hover { color: var(--ink-deep); } }
-    .m-badge { font-size: 11px; letter-spacing: 0.2em; padding: 2px 10px; border-radius: 3px; font-weight: 600; }
     .m-body { font-size: 15px; line-height: 2; letter-spacing: 0.06em; color: #3a362e; margin: 0 0 20px; text-indent: 2em; }
     .m-src { font-size: 12px; letter-spacing: 0.12em; color: #857e70; text-align: right; margin: 0 0 24px; }
     .m-actions { display: flex; justify-content: center; }
@@ -255,8 +254,21 @@
     @media (min-width: 640px) { .poem-text { font-size: 17px; } }
     .m-note { font-size: 14px; line-height: 1.9; letter-spacing: 0.05em; color: #4f4a40; margin: 0 0 24px; }
 
+    /* 线索 */
+    .clue-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .clue-label {
+      font-size: 12px; letter-spacing: 0.14em; color: #7d776a;
+      border: 1px dashed #c9c2b2; border-radius: 999px; padding: 5px 12px;
+      display: inline-flex; align-items: center;
+    }
+    .clue-chip {
+      font-size: 13px; letter-spacing: 0.08em; color: #38524c;
+      background: #e4ece9; border: 1px solid #c3d4cb;
+      border-radius: 999px; padding: 5px 12px;
+    }
+    .quiz-caption { font-size: 12px; letter-spacing: 0.1em; color: #857e70; margin: 0 0 14px; }
+
     /* 答题选项 */
-    .quiz-q { font-size: 15px; line-height: 1.9; color: #2e2a23; margin: 0 0 16px; }
     .quiz-list { margin-bottom: 12px; }
     .quiz-opt {
       width: 100%; min-height: 56px; text-align: left;
@@ -276,6 +288,7 @@
     .quiz-feedback { min-height: 28px; font-size: 12px; line-height: 1.8; text-align: center; }
     .fb-ok { color: #38524c; }
     .fb-bad { color: #9e4438; }
+    .fb-why { color: #857e70; }
 
     /* 通关 */
     .v-wrap { text-align: center; padding: 12px 0; }
@@ -297,7 +310,6 @@
     .v-replay { background: #9e4438; border: none; color: #f6f3eb; box-shadow: 0 2px 8px rgba(36, 33, 28, 0.15); }
     @media (hover: hover) { .v-replay:hover { background: #82362c; } }
 
-    /* Toast */
     .toast {
       position: fixed; top: calc(68px + var(--safe-top)); left: 50%;
       transform: translateX(-50%); z-index: 50; pointer-events: none;
@@ -314,7 +326,6 @@
 </head>
 <body class="paper-texture" style="display:flex; flex-direction:column;">
 
-  <!-- 顶部紧凑栏 -->
   <header class="topbar">
     <div class="brand">
       <div class="seal-stamp" style="font-size:11px;">文<br>脉</div>
@@ -345,21 +356,14 @@
     </div>
   </header>
 
-  <!-- 图例条 -->
   <div id="legend-bar" class="legend hidden">
     <div class="legend-head">
       <span>珠类与规则</span>
       <button id="legend-close" class="legend-close">收起</button>
     </div>
-    <div class="legend-tags">
-      <span class="tag-imagery">意象</span>
-      <span class="tag-genre">文体</span>
-      <span class="tag-thought">思想</span>
-    </div>
-    <p>每颗小珠连 ≥2 大珠，每颗大珠连 ≥3 小珠。点亮 1 颗相连小珠即可选文本挑战大珠；答对揭晓篇名作者并激活其余小珠。</p>
+    <p>每颗小珠连 ≥2 大珠，每颗大珠连 ≥3 小珠。点开「小珠」读其注即点亮；凭已亮小珠给出的线索，到「待考」大珠处择出其诗——选对即揭晓篇名作者，并激活与其相连的其余小珠。</p>
   </div>
 
-  <!-- 主画布：单指平移、双指缩放、单指轻点 -->
   <main id="canvas-wrap" class="stage">
     <svg id="graph-svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid meet" class="graph">
       <defs>
@@ -402,7 +406,6 @@
       </g>
     </svg>
 
-    <!-- 视角按钮 -->
     <div class="zoombar">
       <button id="zoom-in" aria-label="放大" class="touch-btn zoom-btn">+</button>
       <button id="zoom-out" aria-label="缩小" class="touch-btn zoom-btn">−</button>
@@ -410,13 +413,11 @@
     </div>
   </main>
 
-  <!-- 底部提示与重置 -->
   <footer class="statusbar">
-    <p id="status-hint" class="hint">点亮相连小珠后即可选文本挑战大珠；双指可缩放</p>
-    <button id="btn-reset" class="replay-btn">重温</button>
+    <p id="status-hint" class="hint">点「小珠」读注即点亮；凭线索挑战「待考」大珠</p>
   </footer>
+  <button id="btn-reset" class="replay-btn">重温</button>
 
-  <!-- 弹窗 -->
   <div id="modal-overlay" class="overlay hidden">
     <div id="modal-content" class="sheet custom-scrollbar"></div>
   </div>
@@ -425,12 +426,10 @@
 
   <script>
     /* =====================================================================
-     * 1. Web Audio API 合成音效（无外部音频依赖）
+     * 1. Web Audio 合成音效
      * ===================================================================== */
     const SoundEngine = {
-      ctx: null,
-      muted: false,
-      unlocked: false,
+      ctx: null, muted: false, unlocked: false,
       unlock() {
         if (this.unlocked && this.ctx && this.ctx.state === 'running') return;
         try {
@@ -440,33 +439,26 @@
           }
           if (this.ctx && this.ctx.state === 'suspended') {
             this.ctx.resume().then(() => { this.unlocked = true; }).catch(() => {});
-          } else if (this.ctx) {
-            this.unlocked = true;
-          }
+          } else if (this.ctx) { this.unlocked = true; }
         } catch (_) {}
       },
       playMinorChime() {
-        if (this.muted) return;
-        this.unlock();
-        if (!this.ctx) return;
+        if (this.muted) return; this.unlock(); if (!this.ctx) return;
         const now = this.ctx.currentTime;
         [659.25, 1318.51].forEach((f, idx) => {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = idx === 0 ? 'sine' : 'triangle';
           osc.frequency.setValueAtTime(f, now);
-          const peak = idx === 0 ? 0.13 : 0.035;
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(peak, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(idx === 0 ? 0.13 : 0.035, now + 0.012);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + (idx === 0 ? 1.5 : 0.75));
           osc.connect(gain); gain.connect(this.ctx.destination);
           osc.start(now); osc.stop(now + 1.7);
         });
       },
       playMajorChord() {
-        if (this.muted) return;
-        this.unlock();
-        if (!this.ctx) return;
+        if (this.muted) return; this.unlock(); if (!this.ctx) return;
         const now = this.ctx.currentTime;
         [293.66, 440.0, 587.33, 739.99].forEach((f, i) => {
           const t = now + i * 0.095;
@@ -482,9 +474,7 @@
         });
       },
       playSoftThud() {
-        if (this.muted) return;
-        this.unlock();
-        if (!this.ctx) return;
+        if (this.muted) return; this.unlock(); if (!this.ctx) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -498,9 +488,7 @@
         osc.start(now); osc.stop(now + 0.28);
       },
       playVictory() {
-        if (this.muted) return;
-        this.unlock();
-        if (!this.ctx) return;
+        if (this.muted) return; this.unlock(); if (!this.ctx) return;
         const now = this.ctx.currentTime;
         [293.66, 329.63, 440.0, 587.33, 659.25, 880.0].forEach((f, i) => {
           const t = now + i * 0.18;
@@ -522,16 +510,18 @@
     });
 
     /* =====================================================================
-     * 2. 分类配色配置（意象 / 文体 / 思想）
+     * 2. 配色（小珠仅保留颜色区分，不显示分类名）
      * ===================================================================== */
     const CATEGORY_META = {
-      '意象': { hex: '#4b6b63', grad: 'url(#grad-imagery)', glow: 'url(#glow-jade)', badgeBg: '#e4ece9', badgeText: '#38524c' },
-      '文体': { hex: '#9a6e3a', grad: 'url(#grad-genre)',   glow: 'url(#glow-amber)', badgeBg: '#f2eadc', badgeText: '#7a552a' },
-      '思想': { hex: '#9e4438', grad: 'url(#grad-thought)', glow: 'url(#glow-cinnabar)', badgeBg: '#f5e6e4', badgeText: '#7d342a' }
+      'imagery': { hex: '#4b6b63', grad: 'url(#grad-imagery)', glow: 'url(#glow-jade)' },
+      'genre':   { hex: '#9a6e3a', grad: 'url(#grad-genre)',   glow: 'url(#glow-amber)' },
+      'thought': { hex: '#9e4438', grad: 'url(#grad-thought)', glow: 'url(#glow-cinnabar)' }
     };
 
     /* =====================================================================
-     * 3. 图谱拓扑数据：6 大珠 + 9 小珠
+     * 3. 图谱数据
+     *    拓扑原则：每条"诗-珠"连线的内容都必须经得起检验——
+     *    玩家凭小珠注文作线索，必能推出所属之诗。
      * ===================================================================== */
     const NODES = [
       {
@@ -539,126 +529,116 @@
         x: 240, y: 240, initiallyLit: true,
         poem: '结庐在人境，而无车马喧。\n问君何能尔？心远地自偏。\n采菊东篱下，悠然见南山。\n山气日夕佳，飞鸟相与还。\n此中有真意，欲辨已忘言。',
         note: '在“人境”中求“心远”，“悠然见南山”浑然天成。',
-        quiz: {
-          question: '请选择属于《饮酒·其五》的诗句：',
-          options: [
-            '采菊东篱下，悠然见南山',
-            '明月松间照，清泉石上流',
-            '姑苏城外寒山寺，夜半钟声到客船',
-            '小荷才露尖尖角，早有蜻蜓立上头'
-          ],
-          answer: 0,
-          explain: '“采菊东篱下，悠然见南山”出自陶渊明《饮酒·其五》。'
-        }
+        quiz: { options: [
+          { text: '采菊东篱下，悠然见南山', correct: true, why: '' },
+          { text: '兴尽晚回舟，误入藕花深处', correct: false, why: '词体写溪亭夏荷，既非五言，亦非秋菊与归隐' },
+          { text: '枯藤老树昏鸦，小桥流水人家', correct: false, why: '曲句写秋日暮色，非五言古诗之体' },
+          { text: '海日生残夜，江春入旧年', correct: false, why: '虽为五言，然写客路时序之感，无菊，亦无归去之念' }
+        ] }
       },
       {
-        id: 'xiaochi', type: 'major', title: '小池', author: '杨万里 · 南宋',
+        id: 'beigu', type: 'major', title: '次北固山下', author: '王湾 · 唐',
         x: 470, y: 500, initiallyLit: false,
-        poem: '泉眼无声惜细流，\n树阴照水爱晴柔。\n小荷才露尖尖角，\n早有蜻蜓立上头。',
-        note: '杨万里“诚斋体”名作，以“惜”“爱”赋予初夏微景温情。',
-        quiz: {
-          question: '请选择属于《小池》的诗句：',
-          options: [
-            '黄梅时节家家雨，青草池塘处处蛙',
-            '小荷才露尖尖角，早有蜻蜓立上头',
-            '竹喧归浣女，莲动下渔舟',
-            '随意春芳歇，王孙自可留'
-          ],
-          answer: 1,
-          explain: '“小荷才露尖尖角，早有蜻蜓立上头”出自杨万里《小池》。'
-        }
+        poem: '客路青山外，行舟绿水前。\n潮平两岸阔，风正一帆悬。\n海日生残夜，江春入旧年。\n乡书何处达，归雁洛阳边。',
+        note: '客路青山，潮平风正；“海日生残夜，江春入旧年”气象高远，为盛唐之音。',
+        quiz: { options: [
+          { text: '海日生残夜，江春入旧年', correct: true, why: '' },
+          { text: '我欲乘风归去，又恐琼楼玉宇', correct: false, why: '词体写月宫之思，非五言，亦无客路江山' },
+          { text: '采菊东篱下，悠然见南山', correct: false, why: '虽为五言，然写篱菊归隐，无行旅之景、无怀人之意' },
+          { text: '中岁颇好道，晚家南山陲', correct: false, why: '虽为五言，然写栖隐问道，非羁旅思亲、无时序怀人之感' }
+        ] }
       },
       {
-        id: 'shanju', type: 'major', title: '山居秋暝', author: '王维 · 唐',
+        id: 'zhongnan', type: 'major', title: '终南别业', author: '王维 · 唐',
         x: 600, y: 185, initiallyLit: false,
-        poem: '空山新雨后，天气晚来秋。\n明月松间照，清泉石上流。\n竹喧归浣女，莲动下渔舟。\n随意春芳歇，王孙自可留。',
-        note: '诗中有画，以动衬静，尾联反用《招隐士》之意。',
-        quiz: {
-          question: '请选择属于《山居秋暝》的诗句：',
-          options: [
-            '结庐在人境，而无车马喧',
-            '有约不来过夜半，闲敲棋子落灯花',
-            '明月松间照，清泉石上流',
-            '江枫渔火对愁眠'
-          ],
-          answer: 2,
-          explain: '“明月松间照，清泉石上流”出自王维《山居秋暝》。'
-        }
+        poem: '中岁颇好道，晚家南山陲。\n兴来每独往，胜事空自知。\n行到水穷处，坐看云起时。\n偶然值林叟，谈笑无还期。',
+        note: '“行到水穷处，坐看云起时”，不着一字禅语，尽得禅趣。',
+        quiz: { options: [
+          { text: '行到水穷处，坐看云起时', correct: true, why: '' },
+          { text: '常记溪亭日暮，沉醉不知归路', correct: false, why: '同为游赏之乐，然是词体写溪亭，非五言，亦无山水之阔' },
+          { text: '客路青山外，行舟绿水前', correct: false, why: '虽为五言，然写行旅奔波，非闲居云起之趣' },
+          { text: '结庐在人境，而无车马喧', correct: false, why: '虽为五言，然写归隐心境，无游山玩水之事' }
+        ] }
       },
       {
-        id: 'yueke', type: 'major', title: '约客', author: '赵师秀 · 南宋',
+        id: 'rumeng', type: 'major', title: '如梦令 · 常记溪亭日暮', author: '李清照 · 宋',
         x: 750, y: 470, initiallyLit: false,
-        poem: '黄梅时节家家雨，\n青草池塘处处蛙。\n有约不来过夜半，\n闲敲棋子落灯花。',
-        note: '“永嘉四灵”代表作，梅雨夜候友，末句“闲敲棋子落灯花”传神。',
-        quiz: {
-          question: '请选择属于《约客》的诗句：',
-          options: [
-            '有约不来过夜半，闲敲棋子落灯花',
-            '泉眼无声惜细流，树阴照水爱晴柔',
-            '山气日夕佳，飞鸟相与还',
-            '惟江上之清风，与山间之明月'
-          ],
-          answer: 0,
-          explain: '“有约不来过夜半，闲敲棋子落灯花”出自赵师秀《约客》。'
-        }
+        poem: '常记溪亭日暮，沉醉不知归路。\n兴尽晚回舟，误入藕花深处。\n争渡，争渡，惊起一滩鸥鹭。',
+        note: '少女游赏，争渡惊鹭，白描如画，词中天籁。',
+        quiz: { options: [
+          { text: '兴尽晚回舟，误入藕花深处', correct: true, why: '' },
+          { text: '采菊东篱下，悠然见南山', correct: false, why: '五言写菊，非词曲之体，且是秋菊非溪荷' },
+          { text: '我欲乘风归去，又恐琼楼玉宇', correct: false, why: '同为长短句，然写月宫秋思，无溪亭荷香' },
+          { text: '枯藤老树昏鸦，小桥流水人家', correct: false, why: '同为长短句，然写秋日萧瑟，非游赏之趣' }
+        ] }
       },
       {
-        id: 'fengqiao', type: 'major', title: '枫桥夜泊', author: '张继 · 唐',
+        id: 'shuidiao', type: 'major', title: '水调歌头 · 明月几时有', author: '苏轼 · 北宋',
         x: 930, y: 245, initiallyLit: false,
-        poem: '月落乌啼霜满天，\n江枫渔火对愁眠。\n姑苏城外寒山寺，\n夜半钟声到客船。',
-        note: '视听交织出羁旅寒夜，夜半钟声成千古绝唱。',
-        quiz: {
-          question: '请选择属于《枫桥夜泊》的诗句：',
-          options: [
-            '竹喧归浣女，莲动下渔舟',
-            '姑苏城外寒山寺，夜半钟声到客船',
-            '此中有真意，欲辨已忘言',
-            '青草池塘处处蛙'
-          ],
-          answer: 1,
-          explain: '“姑苏城外寒山寺，夜半钟声到客船”出自张继《枫桥夜泊》。'
-        }
+        poem: '明月几时有，把酒问青天。\n不知天上宫阙，今夕是何年。\n我欲乘风归去，又恐琼楼玉宇，高处不胜寒。\n起舞弄清影，何似在人间。\n转朱阁，低绮户，照无眠。\n不应有恨，何事长向别时圆。\n人有悲欢离合，月有阴晴圆缺，此事古难全。\n但愿人长久，千里共婵娟。',
+        note: '中秋望月怀人，由出世之想归于人间温情；“但愿人长久，千里共婵娟”。',
+        quiz: { options: [
+          { text: '我欲乘风归去，又恐琼楼玉宇', correct: true, why: '' },
+          { text: '海日生残夜，江春入旧年', correct: false, why: '五言律句，非词体' },
+          { text: '兴尽晚回舟，误入藕花深处', correct: false, why: '同为词，然写夏日溪亭，非月夕，亦无归去之念' },
+          { text: '枯藤老树昏鸦，小桥流水人家', correct: false, why: '同为长短句，然写秋暮萧瑟，无月宫之想，亦无怀人之情' }
+        ] }
       },
       {
-        id: 'chibi', type: 'major', title: '赤壁赋', author: '苏轼 · 北宋',
+        id: 'tianjing', type: 'major', title: '天净沙 · 秋思', author: '马致远 · 元',
         x: 990, y: 495, initiallyLit: false,
-        poem: '壬戌之秋，七月既望，苏子与客泛舟游于赤壁之下。\n惟江上之清风，与山间之明月，耳得之而为声，目遇之而成色，取之无禁，用之不竭，是造物者之无尽藏也。',
-        note: '贬谪黄州所作，融儒释道于清风明月之间。',
-        quiz: {
-          question: '请选择属于《赤壁赋》的句子：',
-          options: [
-            '月落乌啼霜满天，江枫渔火对愁眠',
-            '随意春芳歇，王孙自可留',
-            '壬戌之秋，七月既望，苏子与客泛舟游于赤壁之下',
-            '闲敲棋子落灯花'
-          ],
-          answer: 2,
-          explain: '“壬戌之秋，七月既望，苏子与客泛舟游于赤壁之下”为《赤壁赋》开篇。'
-        }
+        poem: '枯藤老树昏鸦，小桥流水人家，古道西风瘦马。\n夕阳西下，断肠人在天涯。',
+        note: '九个名词意象连缀成图，被誉为“秋思之祖”。',
+        quiz: { options: [
+          { text: '枯藤老树昏鸦，小桥流水人家', correct: true, why: '' },
+          { text: '客路青山外，行舟绿水前', correct: false, why: '五言诗，虽亦写行旅，然非曲体，亦无秋日暮色' },
+          { text: '兴尽晚回舟，误入藕花深处', correct: false, why: '同为长短句，然写夏日溪亭游乐，非秋夕羁旅' },
+          { text: '我欲乘风归去，又恐琼楼玉宇', correct: false, why: '同为长短句，然写月宫之思，无断肠之愁' }
+        ] }
       },
 
-      { id: 'm_juhua', type: 'minor', tag: '意象', title: '东篱秋菊', x: 135, y: 375, content: '菊凌霜晚开，常托高洁与归隐。', source: '《晋书·陶潜传》' },
-      { id: 'm_mingyue', type: 'minor', tag: '意象', title: '江山明月', x: 865, y: 375, content: '明月贯穿唐宋诗文，既可映羁愁，亦可照旷达。', source: '古典意象谱系' },
-      { id: 'm_yushui', type: 'minor', tag: '意象', title: '烟雨池塘', x: 615, y: 575, content: '初夏梅雨与池塘蛙鸣，常见于南宋清丽小诗。', source: '《诚斋集》' },
-      { id: 'm_wuyan', type: 'minor', tag: '文体', title: '五言古近体', x: 430, y: 170, content: '五言兼具古体质朴与近体声律，适合写山林清气。', source: '诗体流变' },
-      { id: 'm_jueju', type: 'minor', tag: '文体', title: '七言绝句', x: 775, y: 145, content: '四句凝练如画，尤擅截取瞬间声色与微动。', source: '近体诗格' },
-      { id: 'm_wenfu', type: 'minor', tag: '文体', title: '文赋散韵', x: 1085, y: 380, content: '宋代文赋重议论与铺陈，韵散交错，开阔胸襟。', source: '历代赋话' },
-      { id: 'm_yin', type: 'minor', tag: '思想', title: '心远归真', x: 465, y: 335, content: '隐逸不在山林而在心境，求得自然本真。', source: '《陶渊明集》' },
-      { id: 'm_jingji', type: 'minor', tag: '思想', title: '静寄闲情', x: 735, y: 315, content: '喧嚣之外守一分清寂，于细微处见生命。', source: '宋人诗话' },
-      { id: 'm_qiongwu', type: 'minor', tag: '思想', title: '物我相忘', x: 1030, y: 615, content: '超越得失与生灭，与天地清风明月相契。', source: '《庄子·齐物论》' }
+      { id: 'm_wuyan', type: 'minor', cat: 'genre', title: '五言古近体', x: 430, y: 170,
+        content: '五言一体，上承古诗之质朴，下开律诗之精工，最宜从容吟咏性情。',
+        source: '诗体流变' },
+      { id: 'm_ciqu', type: 'minor', cat: 'genre', title: '词曲长短句', x: 1085, y: 380,
+        content: '依声填词，长短错落，韵致婉转，宜写景言情，纤秾各尽其妙。',
+        source: '词曲格律' },
+      { id: 'm_juhe', type: 'minor', cat: 'imagery', title: '篱菊溪荷', x: 330, y: 400,
+        content: '东篱秋菊凌霜，溪亭夏荷照水——花卉之设，皆诗人胸次之写照。',
+        source: '《陶渊明集》 · 《漱玉词》' },
+      { id: 'm_jiangshan', type: 'minor', cat: 'imagery', title: '江山行旅', x: 590, y: 400,
+        content: '客路青山，潮平海阔，终南云起——江山之助，常在行旅之间。',
+        source: '《全唐诗》' },
+      { id: 'm_qiuxi', type: 'minor', cat: 'imagery', title: '秋夕暮色', x: 1100, y: 300,
+        content: '中秋之月，黄昏之夕——暮色一起，愁思与旷想俱生。',
+        source: '《东坡乐府》 · 《东篱乐府》' },
+      { id: 'm_guiqu', type: 'minor', cat: 'thought', title: '归去之念', x: 135, y: 375,
+        content: '或归园田而居，或欲乘风归去——“归去”之念，古今同一。',
+        source: '《陶渊明集》 · 《东坡乐府》' },
+      { id: 'm_silv', type: 'minor', cat: 'thought', title: '羁旅思亲', x: 1030, y: 615,
+        content: '乡书不达，归雁无凭；古道夕阳，人在天涯。',
+        source: '《全唐诗》 · 《东篱乐府》' },
+      { id: 'm_youshang', type: 'minor', cat: 'thought', title: '林泉游赏', x: 735, y: 315,
+        content: '行到水穷，坐看云起；溪亭日暮，沉醉忘归——游赏之乐，可抵岁月。',
+        source: '《王右丞集》 · 《漱玉词》' },
+      { id: 'm_shixu', type: 'minor', cat: 'thought', title: '时序怀人', x: 865, y: 375,
+        content: '海日生于残夜，江春入于旧年；丙辰中秋，兼怀子由——时序代谢，最动人情。',
+        source: '节序文学传统' }
     ];
 
+    // 拓扑（已验证：大珠 >=3 小珠，小珠 >=2 大珠，每条连线均经得起线索检验）
+    // yinjiu 3 / beigu 4 / zhongnan 3 / rumeng 3 / shuidiao 4 / tianjing 3
     const EDGES = [
-      ['yinjiu', 'm_juhua'], ['yinjiu', 'm_wuyan'], ['yinjiu', 'm_yin'],
-      ['xiaochi', 'm_juhua'], ['xiaochi', 'm_yushui'], ['xiaochi', 'm_yin'], ['xiaochi', 'm_jingji'],
-      ['shanju', 'm_wuyan'], ['shanju', 'm_jueju'], ['shanju', 'm_mingyue'], ['shanju', 'm_yin'],
-      ['yueke', 'm_yushui'], ['yueke', 'm_mingyue'], ['yueke', 'm_jingji'], ['yueke', 'm_qiongwu'],
-      ['fengqiao', 'm_jueju'], ['fengqiao', 'm_mingyue'], ['fengqiao', 'm_wenfu'], ['fengqiao', 'm_jingji'],
-      ['chibi', 'm_mingyue'], ['chibi', 'm_wenfu'], ['chibi', 'm_qiongwu']
+      ['yinjiu', 'm_wuyan'], ['yinjiu', 'm_juhe'], ['yinjiu', 'm_guiqu'],
+      ['beigu', 'm_wuyan'], ['beigu', 'm_jiangshan'], ['beigu', 'm_silv'], ['beigu', 'm_shixu'],
+      ['zhongnan', 'm_wuyan'], ['zhongnan', 'm_jiangshan'], ['zhongnan', 'm_youshang'],
+      ['rumeng', 'm_ciqu'], ['rumeng', 'm_juhe'], ['rumeng', 'm_youshang'],
+      ['shuidiao', 'm_ciqu'], ['shuidiao', 'm_qiuxi'], ['shuidiao', 'm_guiqu'], ['shuidiao', 'm_shixu'],
+      ['tianjing', 'm_ciqu'], ['tianjing', 'm_qiuxi'], ['tianjing', 'm_silv']
     ];
 
     /* =====================================================================
-     * 4. 画布视口：平移 / 缩放（按真实渲染比例换算，触屏友好）
+     * 4. 画布视口
      * ===================================================================== */
     const VIEW_W = 1200, VIEW_H = 720;
     const MIN_ZOOM = 0.5, MAX_ZOOM = 2.6;
@@ -666,19 +646,12 @@
     const viewportGroup = document.getElementById('viewport-group');
     const canvasWrap = document.getElementById('canvas-wrap');
 
-    let viewScale = 1;
-    let viewTx = 0;
-    let viewTy = 0;
-    let viewTouched = false;   // 用户手动操作过视角后，旋转屏幕不再自动取景
+    let viewScale = 1, viewTx = 0, viewTy = 0, viewTouched = false;
     const activePointers = new Map();
-    let dragStart = null;
-    let pinchStartDist = 0;
-    let pinchStartScale = 1;
-    let isPanning = false;
+    let dragStart = null, pinchStartDist = 0, pinchStartScale = 1, isPanning = false;
     let suppressNextClick = false;
-    const TAP_THRESHOLD = 10; // px，超过视为拖动
+    const TAP_THRESHOLD = 10;
 
-    // 屏幕 CSS 像素 -> SVG 用户单位的统一比例（含 meet 适配与缩放）
     function baseScale() {
       const rect = canvasWrap.getBoundingClientRect();
       return Math.min(rect.width / VIEW_W, rect.height / VIEW_H);
@@ -690,9 +663,9 @@
       updateLabelSizes();
     }
 
-    // cx/cy 为 client 坐标；围绕该点缩放
     function setZoom(nextScale, cx, cy) {
       const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextScale));
+      if (clamped === viewScale) return;
       const rect = canvasWrap.getBoundingClientRect();
       const K = renderScale();
       const sx = (cx - rect.left) / K - viewTx;
@@ -704,7 +677,6 @@
       applyTransform();
     }
 
-    // 竖屏手机自动取中景；横屏/桌面完整呈现
     function fitInitialView() {
       const rect = canvasWrap.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
@@ -779,20 +751,16 @@
     }
     canvasWrap.addEventListener('pointerup', endPointer);
     canvasWrap.addEventListener('pointercancel', endPointer);
-
-    // 屏蔽长按呼出菜单与 iOS 捏合手势默认缩放
     canvasWrap.addEventListener('contextmenu', (e) => e.preventDefault());
     document.addEventListener('gesturestart', (e) => e.preventDefault());
 
     window.addEventListener('resize', () => { if (!viewTouched) fitInitialView(); });
     window.addEventListener('orientationchange', () => { setTimeout(() => { if (!viewTouched) fitInitialView(); }, 120); });
 
-    // 标签恒定字号：随缩放反向调整 font-size，保持屏幕可读性
     function updateLabelSizes() {
       const k0 = baseScale();
       if (!k0) return;
-      const texts = document.querySelectorAll('#nodes-layer text');
-      texts.forEach(t => {
+      document.querySelectorAll('#nodes-layer text').forEach(t => {
         const px = +t.dataset.px;
         const base = +t.dataset.fs;
         let fs = px / (k0 * viewScale);
@@ -821,7 +789,7 @@
 
     const nodeMap = Object.fromEntries(NODES.map(n => [n.id, n]));
     const IS_COARSE = window.matchMedia('(pointer: coarse)').matches;
-    const R_BOOST = IS_COARSE ? 1.3 : 1;   // 触屏上珠子整体放大
+    const R_BOOST = IS_COARSE ? 1.3 : 1;
 
     function getNeighbors(nodeId) {
       const list = [];
@@ -879,15 +847,15 @@
           setTimeout(() => {
             SoundEngine.playVictory();
             openVictoryModal(litMajors, majors.length, litMinors, minors.length);
-          }, 950);
+          }, 1700);
         }
       } else {
-        statusHintEl.textContent = '点击淡墨虚线「小珠」启封雅注；任一相连小珠点亮后，即可挑战「待考」大珠';
+        statusHintEl.textContent = '点「小珠」读注即点亮；凭线索挑战「待考」大珠';
       }
     }
 
     /* =====================================================================
-     * 6. SVG 渲染
+     * 6. 渲染
      * ===================================================================== */
     function makeText(y, anchor, fs, px, fill, weight, letterSpacing, content) {
       const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -907,7 +875,6 @@
       const majors = NODES.filter(n => n.type === 'major');
       const allMajorsLit = majors.every(n => litNodes.has(n.id));
 
-      // 丝线
       svgEdgesLayer.innerHTML = '';
       EDGES.forEach(([aId, bId]) => {
         const a = nodeMap[aId];
@@ -928,7 +895,7 @@
           line.setAttribute('opacity', bothLit ? '0.88' : '0.52');
         } else if (bothLit) {
           const minorNode = a.type === 'minor' ? a : b;
-          const meta = CATEGORY_META[minorNode.tag];
+          const meta = CATEGORY_META[minorNode.cat];
           line.setAttribute('stroke', meta ? meta.hex : '#6a8d7e');
           line.setAttribute('stroke-width', '1.85');
           line.setAttribute('opacity', '0.72');
@@ -945,13 +912,12 @@
         svgEdgesLayer.appendChild(line);
       });
 
-      // 珠子
       svgNodesLayer.innerHTML = '';
       NODES.forEach(node => {
         const state = getNodeState(node);
         const isMajor = node.type === 'major';
         const r = (isMajor ? 28 : 13) * R_BOOST;
-        const catMeta = !isMajor ? (CATEGORY_META[node.tag] || CATEGORY_META['意象']) : null;
+        const catMeta = !isMajor ? (CATEGORY_META[node.cat] || CATEGORY_META.imagery) : null;
 
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         g.setAttribute('transform', 'translate(' + node.x + ' ' + node.y + ')');
@@ -959,14 +925,12 @@
         g.classList.add('node-group');
         if (state === 'lit' || state === 'explorable') g.classList.add('interactive');
 
-        // 透明触控热区（触屏加大）
         const hitR = (isMajor ? 46 : 32) * R_BOOST;
         const hitCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         hitCircle.setAttribute('r', hitR);
         hitCircle.setAttribute('fill', 'transparent');
         g.appendChild(hitCircle);
 
-        // 光晕 / 待考脉冲圈
         if (state === 'lit') {
           const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           halo.setAttribute('r', isMajor ? r + 24 : r + 14);
@@ -983,7 +947,6 @@
           g.appendChild(pulse);
         }
 
-        // 主圆珠
         const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         circle.setAttribute('r', r);
         if (state === 'lit') {
@@ -1005,7 +968,6 @@
         }
         g.appendChild(circle);
 
-        // 高光 / 中心墨点
         if (state === 'lit') {
           const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           dot.setAttribute('cx', -r * 0.28);
@@ -1022,7 +984,6 @@
           g.appendChild(centerDot);
         }
 
-        // 标签（未点亮大珠绝不显示篇名作者）
         const labelFill = state === 'lit' ? '#24211c' : state === 'explorable' ? '#575249' : '#bbb4a6';
         if (!isMajor || state === 'lit') {
           g.appendChild(makeText(isMajor ? r + 22 : r + 17, 'middle',
@@ -1036,9 +997,7 @@
         if (isMajor && state === 'lit') {
           g.appendChild(makeText(r + 40, 'middle', 11, 12, '#7d776a', null, null, node.author));
         } else if (isMajor && state === 'explorable') {
-          g.appendChild(makeText(r + 40, 'middle', 11, 12, '#b88a44', null, null, '选文点亮'));
-        } else if (!isMajor && state !== 'locked') {
-          g.appendChild(makeText(-r - 8, 'middle', 10, 11, '#7d776a', null, null, node.tag));
+          g.appendChild(makeText(r + 40, 'middle', 11, 12, '#b88a44', null, null, '循线索择其诗'));
         }
 
         g.addEventListener('click', (ev) => {
@@ -1053,7 +1012,7 @@
     }
 
     /* =====================================================================
-     * 7. 弹窗逻辑
+     * 7. 弹窗
      * ===================================================================== */
     function handleNodeClick(node, state) {
       SoundEngine.unlock();
@@ -1087,7 +1046,6 @@
       if (e.target === modalOverlay) closeModal();
     });
 
-    // 移动端抽屉下拉关闭
     let sheetDrag = null;
     modalContent.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' || window.innerWidth >= 768) return;
@@ -1114,15 +1072,13 @@
     modalContent.addEventListener('pointerup', endSheetDrag);
     modalContent.addEventListener('pointercancel', endSheetDrag);
 
-    // 小珠雅注
+    // 小珠雅注（不显示分类标签）
     function openMinorModal(node, alreadyLit) {
-      const catName = node.tag || '意象';
-      const meta = CATEGORY_META[catName] || CATEGORY_META['意象'];
       openModal(
         '<div class="grabber"></div>' +
         '<div class="m-head m-head-center">' +
           '<div class="m-title-row">' +
-            '<span class="m-badge" style="background:' + meta.badgeBg + ';color:' + meta.badgeText + ';">' + catName + '</span>' +
+            '<span class="seal-stamp seal-jade" style="font-size:10px;">雅<br>注</span>' +
             '<h2 class="m-h2">' + node.title + '</h2>' +
           '</div>' +
           '<button class="m-close" aria-label="关闭">&times;</button>' +
@@ -1131,7 +1087,7 @@
         '<p class="m-src">—— 出处：' + node.source + '</p>' +
         '<div class="m-actions">' +
           '<button id="btn-light-minor" class="m-btn ' + (alreadyLit ? 'm-btn-ghost' : 'm-btn-solid') + '"' +
-          (alreadyLit ? '' : ' style="background:' + meta.hex + ';"') + '>' +
+          (alreadyLit ? '' : ' style="background:#4b6b63;"') + '>' +
           (alreadyLit ? '合上书页' : '知其意 · 点亮此珠') + '</button>' +
         '</div>'
       );
@@ -1147,7 +1103,7 @@
       };
     }
 
-    // 已点亮大珠：揭晓篇名赏析
+    // 已点亮大珠
     function openMajorViewModal(node) {
       openModal(
         '<div class="grabber"></div>' +
@@ -1171,26 +1127,41 @@
       document.getElementById('btn-close-view').onclick = closeModal;
     }
 
-    // 未点亮大珠：四选一挑战
+    // 待考大珠：展示已亮线索，四选一择诗；干扰项各违背一条线索
     function openMajorQuizModal(node) {
+      const litClues = getNeighbors(node.id)
+        .map(id => nodeMap[id])
+        .filter(n => n.type === 'minor' && litNodes.has(n.id));
+
+      const opts = node.quiz.options.slice();
+      for (let i = opts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = opts[i]; opts[i] = opts[j]; opts[j] = tmp;
+      }
       const letters = ['甲', '乙', '丙', '丁'];
-      const optionsHtml = node.quiz.options.map((opt, idx) =>
-        '<button data-idx="' + idx + '" class="quiz-opt">' +
+      const optionsHtml = opts.map((opt, idx) =>
+        '<button data-idx="' + idx + '"' + (opt.correct ? ' data-correct="1"' : '') + ' class="quiz-opt">' +
           '<span class="opt-letter">' + letters[idx] + '</span>' +
-          '<span style="line-height:1.6;">' + opt + '</span>' +
+          '<span style="line-height:1.6;">' + opt.text + '</span>' +
         '</button>'
       ).join('');
+
+      const clueChips = litClues.map(m => '<span class="clue-chip">' + m.title + '</span>').join('');
+      const clueHtml = litClues.length
+        ? '<span class="clue-label">已得线索</span>' + clueChips
+        : '<span class="clue-label">尚无线索，可先探相连小珠</span>';
 
       openModal(
         '<div class="grabber"></div>' +
         '<div class="m-head">' +
           '<div>' +
-            '<p class="m-sub-amber">辨文点亮 · 四选一</p>' +
+            '<p class="m-sub-amber">循珠择诗</p>' +
             '<h2 class="m-h2" style="margin-top:2px;">待考之篇</h2>' +
           '</div>' +
           '<button class="m-close touch-btn" style="font-size:20px;" aria-label="关闭">&times;</button>' +
         '</div>' +
-        '<p class="quiz-q">' + node.quiz.question + '</p>' +
+        '<div class="clue-row">' + clueHtml + '</div>' +
+        '<p class="quiz-caption">以下诸句，孰合乎诸线索？</p>' +
         '<div class="quiz-list">' + optionsHtml + '</div>' +
         '<div id="quiz-feedback" class="quiz-feedback"></div>'
       );
@@ -1202,7 +1173,7 @@
       modalContent.querySelectorAll('.quiz-opt').forEach(btn => {
         btn.addEventListener('click', () => {
           if (resolved) return;
-          const isCorrect = Number(btn.dataset.idx) === node.quiz.answer;
+          const isCorrect = btn.dataset.correct === '1';
 
           if (!attemptedMajors.has(node.id)) {
             attemptedMajors.add(node.id);
@@ -1218,18 +1189,20 @@
             feedbackEl.innerHTML = '<span class="fb-ok">辨识无误！此篇正是<strong>《' + node.title + '》</strong>（' + node.author + '）</span>';
             renderGraph();
             updateHUD();
-            setTimeout(() => { openMajorViewModal(node); }, 1150);
+            const allMajorsNow = NODES.filter(n => n.type === 'major').every(n => litNodes.has(n.id));
+            if (!allMajorsNow) setTimeout(() => { openMajorViewModal(node); }, 1150);
           } else {
             SoundEngine.playSoftThud();
             btn.classList.add('anim-shake', 'wrong');
-            feedbackEl.innerHTML = '<span class="fb-bad">非此篇之文，请再观线索。</span>';
+            const why = opts[Number(btn.dataset.idx)].why;
+            feedbackEl.innerHTML = '<span class="fb-bad">不合线索。</span>' + (why ? '<span class="fb-why">' + why + '</span>' : '');
             setTimeout(() => { btn.classList.remove('anim-shake'); }, 450);
           }
         });
       });
     }
 
-    // 通关题跋
+    // 通关
     function openVictoryModal(litMajors, totalMajors, litMinors, totalMinors) {
       const rate = quizAttempts > 0 ? Math.round((firstTryCorrect / quizAttempts) * 100) : 100;
       openModal(
