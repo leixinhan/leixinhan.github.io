@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#f6f3eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>缀珠集 · 古代文学文脉珠图</title>
+  <!--
+    缀珠集 · 触屏优化版（大陆网络友好）
+    - 无任何外部 CDN / 字体 / 音频依赖，单文件离线可用
+    - 适配 iOS / Android 触屏：单指拖动、双指缩放、防双击缩放、防下拉刷新干扰
+  -->
+  <style>
+    :root {
+      --paper-bg: #f6f3eb;
+      --paper-card: #faf8f2;
+      --ink-deep: #24211c;
+      --ink-mid: #575249;
+      --ink-light: #969084;
+      --ink-faint: #dcd6c8;
+      --jade: #5a8272;
+      --amber: #b88a44;
+      --cinnabar: #a64638;
+      --gold-line: #c4a362;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      -webkit-touch-callout: none;
+    }
+
+    html {
+      margin: 0;
+      padding: 0;
+      overscroll-behavior: none;
+    }
+
+    html, body {
+      background-color: var(--paper-bg);
+      color: var(--ink-deep);
+      font-family: "PingFang SC", "Noto Serif SC", "Songti SC", "STSong", "Microsoft YaHei", serif;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      user-select: none;
+      -webkit-user-select: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    body { position: fixed; inset: 0; }
+
+    /* 细腻宣纸纹理与淡淡晕染 */
+    .paper-texture {
+      background-color: var(--paper-bg);
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(196, 185, 160, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(168, 179, 166, 0.14) 0%, transparent 50%),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.045'/%3E%3C/svg%3E");
+    }
+
+    /* ===== 珠子动画 ===== */
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); opacity: 0.78; }
+      50% { transform: scale(1.09); opacity: 1; }
+    }
+    @keyframes haloPulse {
+      0%, 100% { transform: scale(1); opacity: 0.36; }
+      50% { transform: scale(1.22); opacity: 0.12; }
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .anim-breathe { animation: gentlePulse 3.2s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+    .anim-halo { animation: haloPulse 3.4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+    .anim-shake { animation: shakeX 0.42s ease-in-out; }
+
+    .node-group.interactive { cursor: pointer; }
+    .edge-line { transition: stroke 0.7s ease, stroke-width 0.7s ease, opacity 0.7s ease; }
+
+    /* ===== 顶栏 ===== */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: calc(12px + var(--safe-top)) 12px 8px;
+      pointer-events: none;
+    }
+    @media (min-width: 640px) { .topbar { padding-left: 28px; padding-right: 28px; } }
+
+    .brand { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
+    .brand h1 {
+      margin: 0; font-size: 19px; font-weight: 600;
+      letter-spacing: 0.2em; color: var(--ink-deep); line-height: 1.25;
+    }
+    @media (min-width: 640px) { .brand h1 { font-size: 24px; } }
+    .tagline { display: none; margin: 2px 0 0; font-size: 12px; letter-spacing: 0.16em; color: #7d776a; }
+    @media (min-width: 640px) { .tagline { display: block; } }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
+    @media (min-width: 640px) { .top-actions { gap: 12px; } }
+
+    .counter {
+      font-size: 12px; letter-spacing: 0.06em; color: var(--ink-mid);
+      background: rgba(246, 243, 235, 0.92);
+      padding: 6px 10px; border-radius: 9999px; border: 1px solid var(--ink-faint);
+      white-space: nowrap;
+    }
+    .counter b { color: var(--ink-deep); font-weight: 700; }
+    .counter .dot { color: #c7c0b2; margin: 0 4px; }
+
+    .seal-stamp {
+      border: 1.5px solid #a64638; color: #a64638; font-weight: 600;
+      letter-spacing: 0.15em; line-height: 1.15; padding: 4px 6px;
+      border-radius: 3px; background: rgba(166, 70, 56, 0.05);
+    }
+
+    .touch-btn {
+      min-width: 44px; min-height: 44px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 9999px; border: 1px solid var(--ink-faint);
+      background: rgba(250, 248, 242, 0.94); color: var(--ink-mid);
+      cursor: pointer; font-family: inherit; font-size: 12px;
+      padding: 0 12px; gap: 4px;
+      box-shadow: 0 2px 8px rgba(36, 33, 28, 0.08);
+    }
+    .touch-btn:active { transform: scale(0.95); background: #ece7da; }
+
+    /* ===== 图例 ===== */
+    .legend {
+      position: fixed; top: calc(62px + var(--safe-top)); left: 12px; right: 12px; z-index: 21;
+      background: rgba(250, 248, 242, 0.97); border: 1px solid var(--ink-faint);
+      border-radius: 12px; padding: 14px;
+      box-shadow: 0 8px 24px rgba(36, 33, 28, 0.14);
+      font-size: 12px; color: #4f4a40; line-height: 1.7;
+    }
+    @media (min-width: 640px) { .legend { left: auto; right: 28px; width: 320px; } }
+    .legend.hidden { display: none; }
+    .legend-head { display: flex; align-items: center; justify-content: space-between; font-weight: 600; color: var(--ink-deep); margin-bottom: 6px; }
+    .legend-close { color: #857e70; background: none; border: none; font-size: 12px; padding: 6px; cursor: pointer; font-family: inherit; }
+    .legend-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .legend-tags span { padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+    .tag-imagery { background: #e8efe9; color: #3d6154; }
+    .tag-genre { background: #f2eadc; color: #7a552a; }
+    .tag-thought { background: #f5e6e4; color: #7d342a; }
+    .legend p { margin: 0; }
+
+    /* ===== 主画布 ===== */
+    .stage { position: relative; flex: 1; width: 100%; height: 100%; overflow: hidden; touch-action: none; }
+    .graph { width: 100%; height: 100%; display: block; }
+
+    .zoombar { position: fixed; right: 12px; bottom: calc(64px + var(--safe-bottom)); z-index: 20; display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 640px) { .zoombar { right: 24px; } }
+    .zoom-btn { font-size: 20px; font-weight: 500; padding: 0; }
+    .zoom-reset-btn { font-size: 11px; }
+
+    /* ===== 底栏 ===== */
+    .statusbar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 4px 12px calc(10px + var(--safe-bottom));
+      pointer-events: none;
+    }
+    @media (min-width: 640px) { .statusbar { padding-left: 24px; padding-right: 24px; } }
+    .hint {
+      font-size: 11px; letter-spacing: 0.06em; color: #6d675b;
+      background: rgba(246, 243, 235, 0.92);
+      padding: 6px 12px; border-radius: 9999px; border: 1px solid rgba(220, 214, 200, 0.7);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      pointer-events: none;
+    }
+    @media (min-width: 640px) { .hint { font-size: 12px; } }
+    .replay-btn {
+      pointer-events: auto; flex-shrink: 0;
+      font-size: 12px; font-family: inherit; letter-spacing: 0.08em;
+      padding: 0 14px; min-height: 40px; border-radius: 9999px;
+      border: 1px solid var(--ink-faint); background: rgba(250, 248, 242, 0.94);
+      color: #6d675b; cursor: pointer;
+    }
+    .replay-btn:active { background: #ece7da; }
+
+    /* ===== 弹窗（移动端底部抽屉 / 桌面居中） ===== */
+    .overlay {
+      position: fixed; inset: 0; z-index: 40;
+      display: flex; align-items: flex-end; justify-content: center;
+      background: rgba(36, 33, 28, 0.32);
+      -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+      opacity: 0; transition: opacity 0.25s ease;
+    }
+    @media (min-width: 768px) { .overlay { align-items: center; padding: 24px; } }
+    .overlay.hidden { display: none; }
+
+    .sheet {
+      background: var(--paper-card);
+      width: 100%; max-height: 85dvh; overflow-y: auto;
+      padding: 12px 20px calc(20px + var(--safe-bottom));
+      border-radius: 18px 18px 0 0;
+      box-shadow: 0 18px 48px rgba(36, 33, 28, 0.18), 0 0 0 1px rgba(150, 144, 132, 0.28);
+      position: relative;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overscroll-behavior: contain;
+    }
+    @media (min-width: 768px) { .sheet { max-width: 512px; border-radius: 12px; padding: 28px; } }
+
+    .grabber { width: 40px; height: 4px; background: #d6cfc0; border-radius: 999px; margin: 0 auto 12px; }
+    @media (min-width: 768px) { .grabber { display: none; } }
+
+    /* 弹窗内部通用 */
+    .m-head { display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 1px solid #e5dfd2; padding-bottom: 12px; margin-bottom: 16px; }
+    .m-head-center { align-items: center; }
+    .m-title-row { display: flex; align-items: center; gap: 10px; }
+    .m-h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: 0.18em; color: var(--ink-deep); }
+    @media (min-width: 640px) { .m-h2 { font-size: 21px; } }
+    .m-h2-lg { font-size: 21px; }
+    @media (min-width: 640px) { .m-h2-lg { font-size: 24px; } }
+    .m-sub { margin: 4px 0 0; font-size: 12px; letter-spacing: 0.16em; color: #7d776a; }
+    .m-sub-amber { margin: 2px 0 0; font-size: 11px; letter-spacing: 0.2em; color: var(--amber); }
+    .m-close {
+      background: none; border: none; cursor: pointer;
+      color: var(--ink-light); font-size: 24px; line-height: 1; padding: 4px 8px; font-family: inherit;
+    }
+    @media (hover: hover) { .m-close:hover { color: var(--ink-deep); } }
+    .m-badge { font-size: 11px; letter-spacing: 0.2em; padding: 2px 10px; border-radius: 3px; font-weight: 600; }
+    .m-body { font-size: 15px; line-height: 2; letter-spacing: 0.06em; color: #3a362e; margin: 0 0 20px; text-indent: 2em; }
+    .m-src { font-size: 12px; letter-spacing: 0.12em; color: #857e70; text-align: right; margin: 0 0 24px; }
+    .m-actions { display: flex; justify-content: center; }
+    .m-btn {
+      font-family: inherit; cursor: pointer; font-size: 14px; letter-spacing: 0.2em;
+      padding: 12px 28px; border-radius: 9999px; border: 1px solid transparent;
+      min-height: 46px;
+    }
+    .m-btn:active { transform: scale(0.97); }
+    .m-btn-solid { color: #f6f3eb; box-shadow: 0 2px 8px rgba(36, 33, 28, 0.15); }
+    .m-btn-ghost { border-color: #c9c2b2; color: var(--ink-mid); background: transparent; }
+    @media (hover: hover) { .m-btn-ghost:hover { background: #eee9dc; } }
+
+    .poem-box {
+      background: rgba(243, 239, 228, 0.75); border: 1px solid #e6e0d2;
+      border-radius: 8px; padding: 16px 20px; margin-bottom: 20px; text-align: center;
+    }
+    .poem-text {
+      margin: 0; font-size: 16px; line-height: 2.2; letter-spacing: 0.12em;
+      color: var(--ink-deep); white-space: pre-line;
+    }
+    @media (min-width: 640px) { .poem-text { font-size: 17px; } }
+    .m-note { font-size: 14px; line-height: 1.9; letter-spacing: 0.05em; color: #4f4a40; margin: 0 0 24px; }
+
+    /* 答题选项 */
+    .quiz-q { font-size: 15px; line-height: 1.9; color: #2e2a23; margin: 0 0 16px; }
+    .quiz-list { margin-bottom: 12px; }
+    .quiz-opt {
+      width: 100%; min-height: 56px; text-align: left;
+      padding: 14px; margin-bottom: 10px; border-radius: 10px;
+      border: 1px solid var(--ink-faint); background: var(--paper-card);
+      display: flex; align-items: center; gap: 12px; cursor: pointer;
+      font-size: 15px; color: #2e2a23; font-family: inherit; line-height: 1.6;
+    }
+    .quiz-opt:active { transform: scale(0.99); background: #efebe0; }
+    .quiz-opt.correct { border-color: #4b6b63; background: #e6efe9; }
+    .quiz-opt.wrong { border-color: #9e4438; background: #f7ece9; }
+    .opt-letter {
+      width: 26px; height: 26px; border-radius: 999px; flex-shrink: 0;
+      border: 1px solid #c9c2b2; display: flex; align-items: center; justify-content: center;
+      font-size: 12px; color: #7d776a;
+    }
+    .quiz-feedback { min-height: 28px; font-size: 12px; line-height: 1.8; text-align: center; }
+    .fb-ok { color: #38524c; }
+    .fb-bad { color: #9e4438; }
+
+    /* 通关 */
+    .v-wrap { text-align: center; padding: 12px 0; }
+    .v-seal { display: inline-block; font-size: 19px; padding: 12px 16px; margin-bottom: 20px; }
+    @media (min-width: 640px) { .v-seal { font-size: 21px; } }
+    .v-title { margin: 0 0 12px; font-size: 24px; font-weight: 600; letter-spacing: 0.26em; color: var(--ink-deep); }
+    @media (min-width: 640px) { .v-title { font-size: 28px; } }
+    .v-text { font-size: 14px; line-height: 2; letter-spacing: 0.08em; color: var(--ink-mid); margin: 0 auto 24px; max-width: 26em; }
+    @media (min-width: 640px) { .v-text { font-size: 15px; } }
+    .v-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+      background: rgba(243, 239, 228, 0.85); border: 1px solid #e6e0d2;
+      border-radius: 8px; padding: 16px; margin-bottom: 28px; text-align: center;
+    }
+    .v-num { font-size: 18px; font-weight: 600; color: var(--ink-deep); }
+    .v-num-gold { color: #9a6e3a; }
+    .v-label { font-size: 11px; letter-spacing: 0.14em; color: #7d776a; margin-top: 2px; }
+    .v-actions { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .v-replay { background: #9e4438; border: none; color: #f6f3eb; box-shadow: 0 2px 8px rgba(36, 33, 28, 0.15); }
+    @media (hover: hover) { .v-replay:hover { background: #82362c; } }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: calc(68px + var(--safe-top)); left: 50%;
+      transform: translateX(-50%); z-index: 50; pointer-events: none;
+      opacity: 0; transition: opacity 0.3s;
+      background: rgba(36, 33, 28, 0.9); color: #f6f3eb;
+      font-size: 12px; letter-spacing: 0.1em; padding: 8px 16px;
+      border-radius: 999px; box-shadow: 0 4px 12px rgba(36, 33, 28, 0.2);
+      max-width: 90vw; text-align: center; white-space: normal;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #d4cec0; border-radius: 4px; }
+  </style>
+</head>
+<body class="paper-texture" style="display:flex; flex-direction:column;">
+
+  <!-- 顶部紧凑栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="seal-stamp" style="font-size:11px;">文<br>脉</div>
+      <div>
+        <h1>缀珠集</h1>
+        <p class="tagline">素宣织网 · 循珠证诗</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <div class="counter">
+        <span>大珠 <b id="major-count">1/6</b></span>
+        <span class="dot">·</span>
+        <span>小珠 <b id="minor-count">0/9</b></span>
+      </div>
+      <button id="legend-toggle" aria-label="图例与规则" class="touch-btn">图例</button>
+      <button id="audio-toggle" aria-label="音效开关" class="touch-btn" style="padding:0;">
+        <svg id="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+        <svg id="icon-sound-off" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 图例条 -->
+  <div id="legend-bar" class="legend hidden">
+    <div class="legend-head">
+      <span>珠类与规则</span>
+      <button id="legend-close" class="legend-close">收起</button>
+    </div>
+    <div class="legend-tags">
+      <span class="tag-imagery">意象</span>
+      <span class="tag-genre">文体</span>
+      <span class="tag-thought">思想</span>
+    </div>
+    <p>每颗小珠连 ≥2 大珠，每颗大珠连 ≥3 小珠。点亮 1 颗相连小珠即可选文本挑战大珠；答对揭晓篇名作者并激活其余小珠。</p>
+  </div>
+
+  <!-- 主画布：单指平移、双指缩放、单指轻点 -->
+  <main id="canvas-wrap" class="stage">
+    <svg id="graph-svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid meet" class="graph">
+      <defs>
+        <radialGradient id="grad-major-lit" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#a8cbb9"/><stop offset="55%" stop-color="#5a8272"/><stop offset="100%" stop-color="#3c5c4f"/>
+        </radialGradient>
+        <radialGradient id="grad-imagery" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#7ea194"/><stop offset="65%" stop-color="#3d6154"/><stop offset="100%" stop-color="#274037"/>
+        </radialGradient>
+        <radialGradient id="grad-genre" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#ebd09e"/><stop offset="55%" stop-color="#b88a44"/><stop offset="100%" stop-color="#876128"/>
+        </radialGradient>
+        <radialGradient id="grad-thought" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#d9897b"/><stop offset="55%" stop-color="#a64638"/><stop offset="100%" stop-color="#782d22"/>
+        </radialGradient>
+        <radialGradient id="glow-jade" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#5a8272" stop-opacity="0.28"/><stop offset="100%" stop-color="#5a8272" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="glow-cinnabar" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#a64638" stop-opacity="0.26"/><stop offset="100%" stop-color="#a64638" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="glow-amber" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#b88a44" stop-opacity="0.28"/><stop offset="100%" stop-color="#b88a44" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="glow-gold" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#c4a362" stop-opacity="0.38"/><stop offset="100%" stop-color="#c4a362" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="bead-shadow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#24211c" flood-opacity="0.16"/>
+        </filter>
+      </defs>
+
+      <g id="viewport-group">
+        <g opacity="0.28" pointer-events="none">
+          <circle cx="600" cy="360" r="245" fill="none" stroke="#c8c0af" stroke-width="0.8" stroke-dasharray="4 8"/>
+          <circle cx="600" cy="360" r="395" fill="none" stroke="#d4cdc0" stroke-width="0.7" stroke-dasharray="2 10"/>
+        </g>
+        <g id="edges-layer"></g>
+        <g id="nodes-layer"></g>
+      </g>
+    </svg>
+
+    <!-- 视角按钮 -->
+    <div class="zoombar">
+      <button id="zoom-in" aria-label="放大" class="touch-btn zoom-btn">+</button>
+      <button id="zoom-out" aria-label="缩小" class="touch-btn zoom-btn">−</button>
+      <button id="zoom-reset" aria-label="复位视角" class="touch-btn zoom-reset-btn">复位</button>
+    </div>
+  </main>
+
+  <!-- 底部提示与重置 -->
+  <footer class="statusbar">
+    <p id="status-hint" class="hint">点亮相连小珠后即可选文本挑战大珠；双指可缩放</p>
+    <button id="btn-reset" class="replay-btn">重温</button>
+  </footer>
+
+  <!-- 弹窗 -->
+  <div id="modal-overlay" class="overlay hidden">
+    <div id="modal-content" class="sheet custom-scrollbar"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* =====================================================================
+     * 1. Web Audio API 合成音效（无外部音频依赖）
+     * ===================================================================== */
+    const SoundEngine = {
+      ctx: null,
+      muted: false,
+      unlocked: false,
+      unlock() {
+        if (this.unlocked && this.ctx && this.ctx.state === 'running') return;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().then(() => { this.unlocked = true; }).catch(() => {});
+          } else if (this.ctx) {
+            this.unlocked = true;
+          }
+        } catch (_) {}
+      },
+      playMinorChime() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [659.25, 1318.51].forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = idx === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          const peak = idx === 0 ? 0.13 : 0.035;
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(peak, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + (idx === 0 ? 1.5 : 0.75));
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(now); osc.stop(now + 1.7);
+        });
+      },
+      playMajorChord() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [293.66, 440.0, 587.33, 739.99].forEach((f, i) => {
+          const t = now + i * 0.095;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.11, t + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 3.0);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 3.2);
+        });
+      },
+      playSoftThud() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(118, now + 0.19);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.28);
+      },
+      playVictory() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [293.66, 329.63, 440.0, 587.33, 659.25, 880.0].forEach((f, i) => {
+          const t = now + i * 0.18;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.095, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 3.8);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 4.0);
+        });
+      }
+    };
+
+    ['touchstart', 'pointerdown'].forEach(ev => {
+      document.addEventListener(ev, () => SoundEngine.unlock(), { passive: true });
+    });
+
+    /* =====================================================================
+     * 2. 分类配色配置（意象 / 文体 / 思想）
+     * ===================================================================== */
+    const CATEGORY_META = {
+      '意象': { hex: '#4b6b63', grad: 'url(#grad-imagery)', glow: 'url(#glow-jade)', badgeBg: '#e4ece9', badgeText: '#38524c' },
+      '文体': { hex: '#9a6e3a', grad: 'url(#grad-genre)',   glow: 'url(#glow-amber)', badgeBg: '#f2eadc', badgeText: '#7a552a' },
+      '思想': { hex: '#9e4438', grad: 'url(#grad-thought)', glow: 'url(#glow-cinnabar)', badgeBg: '#f5e6e4', badgeText: '#7d342a' }
+    };
+
+    /* =====================================================================
+     * 3. 图谱拓扑数据：6 大珠 + 9 小珠
+     * ===================================================================== */
+    const NODES = [
+      {
+        id: 'yinjiu', type: 'major', title: '饮酒·其五', author: '陶渊明 · 东晋',
+        x: 240, y: 240, initiallyLit: true,
+        poem: '结庐在人境，而无车马喧。\n问君何能尔？心远地自偏。\n采菊东篱下，悠然见南山。\n山气日夕佳，飞鸟相与还。\n此中有真意，欲辨已忘言。',
+        note: '在“人境”中求“心远”，“悠然见南山”浑然天成。',
+        quiz: {
+          question: '请选择属于《饮酒·其五》的诗句：',
+          options: [
+            '采菊东篱下，悠然见南山',
+            '明月松间照，清泉石上流',
+            '姑苏城外寒山寺，夜半钟声到客船',
+            '小荷才露尖尖角，早有蜻蜓立上头'
+          ],
+          answer: 0,
+          explain: '“采菊东篱下，悠然见南山”出自陶渊明《饮酒·其五》。'
+        }
+      },
+      {
+        id: 'xiaochi', type: 'major', title: '小池', author: '杨万里 · 南宋',
+        x: 470, y: 500, initiallyLit: false,
+        poem: '泉眼无声惜细流，\n树阴照水爱晴柔。\n小荷才露尖尖角，\n早有蜻蜓立上头。',
+        note: '杨万里“诚斋体”名作，以“惜”“爱”赋予初夏微景温情。',
+        quiz: {
+          question: '请选择属于《小池》的诗句：',
+          options: [
+            '黄梅时节家家雨，青草池塘处处蛙',
+            '小荷才露尖尖角，早有蜻蜓立上头',
+            '竹喧归浣女，莲动下渔舟',
+            '随意春芳歇，王孙自可留'
+          ],
+          answer: 1,
+          explain: '“小荷才露尖尖角，早有蜻蜓立上头”出自杨万里《小池》。'
+        }
+      },
+      {
+        id: 'shanju', type: 'major', title: '山居秋暝', author: '王维 · 唐',
+        x: 600, y: 185, initiallyLit: false,
+        poem: '空山新雨后，天气晚来秋。\n明月松间照，清泉石上流。\n竹喧归浣女，莲动下渔舟。\n随意春芳歇，王孙自可留。',
+        note: '诗中有画，以动衬静，尾联反用《招隐士》之意。',
+        quiz: {
+          question: '请选择属于《山居秋暝》的诗句：',
+          options: [
+            '结庐在人境，而无车马喧',
+            '有约不来过夜半，闲敲棋子落灯花',
+            '明月松间照，清泉石上流',
+            '江枫渔火对愁眠'
+          ],
+          answer: 2,
+          explain: '“明月松间照，清泉石上流”出自王维《山居秋暝》。'
+        }
+      },
+      {
+        id: 'yueke', type: 'major', title: '约客', author: '赵师秀 · 南宋',
+        x: 750, y: 470, initiallyLit: false,
+        poem: '黄梅时节家家雨，\n青草池塘处处蛙。\n有约不来过夜半，\n闲敲棋子落灯花。',
+        note: '“永嘉四灵”代表作，梅雨夜候友，末句“闲敲棋子落灯花”传神。',
+        quiz: {
+          question: '请选择属于《约客》的诗句：',
+          options: [
+            '有约不来过夜半，闲敲棋子落灯花',
+            '泉眼无声惜细流，树阴照水爱晴柔',
+            '山气日夕佳，飞鸟相与还',
+            '惟江上之清风，与山间之明月'
+          ],
+          answer: 0,
+          explain: '“有约不来过夜半，闲敲棋子落灯花”出自赵师秀《约客》。'
+        }
+      },
+      {
+        id: 'fengqiao', type: 'major', title: '枫桥夜泊', author: '张继 · 唐',
+        x: 930, y: 245, initiallyLit: false,
+        poem: '月落乌啼霜满天，\n江枫渔火对愁眠。\n姑苏城外寒山寺，\n夜半钟声到客船。',
+        note: '视听交织出羁旅寒夜，夜半钟声成千古绝唱。',
+        quiz: {
+          question: '请选择属于《枫桥夜泊》的诗句：',
+          options: [
+            '竹喧归浣女，莲动下渔舟',
+            '姑苏城外寒山寺，夜半钟声到客船',
+            '此中有真意，欲辨已忘言',
+            '青草池塘处处蛙'
+          ],
+          answer: 1,
+          explain: '“姑苏城外寒山寺，夜半钟声到客船”出自张继《枫桥夜泊》。'
+        }
+      },
+      {
+        id: 'chibi', type: 'major', title: '赤壁赋', author: '苏轼 · 北宋',
+        x: 990, y: 495, initiallyLit: false,
+        poem: '壬戌之秋，七月既望，苏子与客泛舟游于赤壁之下。\n惟江上之清风，与山间之明月，耳得之而为声，目遇之而成色，取之无禁，用之不竭，是造物者之无尽藏也。',
+        note: '贬谪黄州所作，融儒释道于清风明月之间。',
+        quiz: {
+          question: '请选择属于《赤壁赋》的句子：',
+          options: [
+            '月落乌啼霜满天，江枫渔火对愁眠',
+            '随意春芳歇，王孙自可留',
+            '壬戌之秋，七月既望，苏子与客泛舟游于赤壁之下',
+            '闲敲棋子落灯花'
+          ],
+          answer: 2,
+          explain: '“壬戌之秋，七月既望，苏子与客泛舟游于赤壁之下”为《赤壁赋》开篇。'
+        }
+      },
+
+      { id: 'm_juhua', type: 'minor', tag: '意象', title: '东篱秋菊', x: 135, y: 375, content: '菊凌霜晚开，常托高洁与归隐。', source: '《晋书·陶潜传》' },
+      { id: 'm_mingyue', type: 'minor', tag: '意象', title: '江山明月', x: 865, y: 375, content: '明月贯穿唐宋诗文，既可映羁愁，亦可照旷达。', source: '古典意象谱系' },
+      { id: 'm_yushui', type: 'minor', tag: '意象', title: '烟雨池塘', x: 615, y: 575, content: '初夏梅雨与池塘蛙鸣，常见于南宋清丽小诗。', source: '《诚斋集》' },
+      { id: 'm_wuyan', type: 'minor', tag: '文体', title: '五言古近体', x: 430, y: 170, content: '五言兼具古体质朴与近体声律，适合写山林清气。', source: '诗体流变' },
+      { id: 'm_jueju', type: 'minor', tag: '文体', title: '七言绝句', x: 775, y: 145, content: '四句凝练如画，尤擅截取瞬间声色与微动。', source: '近体诗格' },
+      { id: 'm_wenfu', type: 'minor', tag: '文体', title: '文赋散韵', x: 1085, y: 380, content: '宋代文赋重议论与铺陈，韵散交错，开阔胸襟。', source: '历代赋话' },
+      { id: 'm_yin', type: 'minor', tag: '思想', title: '心远归真', x: 465, y: 335, content: '隐逸不在山林而在心境，求得自然本真。', source: '《陶渊明集》' },
+      { id: 'm_jingji', type: 'minor', tag: '思想', title: '静寄闲情', x: 735, y: 315, content: '喧嚣之外守一分清寂，于细微处见生命。', source: '宋人诗话' },
+      { id: 'm_qiongwu', type: 'minor', tag: '思想', title: '物我相忘', x: 1030, y: 615, content: '超越得失与生灭，与天地清风明月相契。', source: '《庄子·齐物论》' }
+    ];
+
+    const EDGES = [
+      ['yinjiu', 'm_juhua'], ['yinjiu', 'm_wuyan'], ['yinjiu', 'm_yin'],
+      ['xiaochi', 'm_juhua'], ['xiaochi', 'm_yushui'], ['xiaochi', 'm_yin'], ['xiaochi', 'm_jingji'],
+      ['shanju', 'm_wuyan'], ['shanju', 'm_jueju'], ['shanju', 'm_mingyue'], ['shanju', 'm_yin'],
+      ['yueke', 'm_yushui'], ['yueke', 'm_mingyue'], ['yueke', 'm_jingji'], ['yueke', 'm_qiongwu'],
+      ['fengqiao', 'm_jueju'], ['fengqiao', 'm_mingyue'], ['fengqiao', 'm_wenfu'], ['fengqiao', 'm_jingji'],
+      ['chibi', 'm_mingyue'], ['chibi', 'm_wenfu'], ['chibi', 'm_qiongwu']
+    ];
+
+    /* =====================================================================
+     * 4. 画布视口：平移 / 缩放（按真实渲染比例换算，触屏友好）
+     * ===================================================================== */
+    const VIEW_W = 1200, VIEW_H = 720;
+    const MIN_ZOOM = 0.5, MAX_ZOOM = 2.6;
+
+    const viewportGroup = document.getElementById('viewport-group');
+    const canvasWrap = document.getElementById('canvas-wrap');
+
+    let viewScale = 1;
+    let viewTx = 0;
+    let viewTy = 0;
+    let viewTouched = false;   // 用户手动操作过视角后，旋转屏幕不再自动取景
+    const activePointers = new Map();
+    let dragStart = null;
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+    let isPanning = false;
+    let suppressNextClick = false;
+    const TAP_THRESHOLD = 10; // px，超过视为拖动
+
+    // 屏幕 CSS 像素 -> SVG 用户单位的统一比例（含 meet 适配与缩放）
+    function baseScale() {
+      const rect = canvasWrap.getBoundingClientRect();
+      return Math.min(rect.width / VIEW_W, rect.height / VIEW_H);
+    }
+    function renderScale() { return baseScale() * viewScale; }
+
+    function applyTransform() {
+      viewportGroup.setAttribute('transform', 'translate(' + viewTx + ' ' + viewTy + ') scale(' + viewScale + ')');
+      updateLabelSizes();
+    }
+
+    // cx/cy 为 client 坐标；围绕该点缩放
+    function setZoom(nextScale, cx, cy) {
+      const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextScale));
+      const rect = canvasWrap.getBoundingClientRect();
+      const K = renderScale();
+      const sx = (cx - rect.left) / K - viewTx;
+      const sy = (cy - rect.top) / K - viewTy;
+      const K2 = baseScale() * clamped;
+      viewTx = (cx - rect.left) / K2 - sx;
+      viewTy = (cy - rect.top) / K2 - sy;
+      viewScale = clamped;
+      applyTransform();
+    }
+
+    // 竖屏手机自动取中景；横屏/桌面完整呈现
+    function fitInitialView() {
+      const rect = canvasWrap.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const k0 = Math.min(rect.width / VIEW_W, rect.height / VIEW_H);
+      if (rect.width / rect.height >= VIEW_W / VIEW_H) {
+        viewScale = 1;
+      } else {
+        viewScale = Math.max(1, Math.min(2.2, rect.width / (k0 * 740)));
+      }
+      const K = k0 * viewScale;
+      viewTx = rect.width / (2 * K) - VIEW_W / 2;
+      viewTy = rect.height / (2 * K) - VIEW_H / 2;
+      applyTransform();
+    }
+
+    function zoomBy(delta) {
+      const rect = canvasWrap.getBoundingClientRect();
+      setZoom(viewScale + delta, rect.left + rect.width / 2, rect.top + rect.height / 2);
+      viewTouched = true;
+    }
+
+    document.getElementById('zoom-in').addEventListener('click', () => zoomBy(0.3));
+    document.getElementById('zoom-out').addEventListener('click', () => zoomBy(-0.3));
+    document.getElementById('zoom-reset').addEventListener('click', () => { viewTouched = false; fitInitialView(); });
+
+    canvasWrap.addEventListener('pointerdown', (e) => {
+      SoundEngine.unlock();
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 1) {
+        dragStart = { x: e.clientX, y: e.clientY, tx: viewTx, ty: viewTy };
+        isPanning = false;
+      } else if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+        pinchStartScale = viewScale;
+        isPanning = true;
+        suppressNextClick = true;
+      }
+    });
+
+    canvasWrap.addEventListener('pointermove', (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+        setZoom(pinchStartScale * (dist / pinchStartDist), (pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2);
+        suppressNextClick = true;
+        viewTouched = true;
+      } else if (activePointers.size === 1 && dragStart) {
+        const dx = e.clientX - dragStart.x;
+        const dy = e.clientY - dragStart.y;
+        if (isPanning || Math.hypot(dx, dy) > TAP_THRESHOLD) {
+          isPanning = true;
+          suppressNextClick = true;
+          viewTouched = true;
+          const K = renderScale();
+          viewTx = dragStart.tx + dx / K;
+          viewTy = dragStart.ty + dy / K;
+          applyTransform();
+        }
+      }
+    });
+
+    function endPointer(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) pinchStartDist = 0;
+      if (activePointers.size === 0) {
+        dragStart = null;
+        if (suppressNextClick) setTimeout(() => { suppressNextClick = false; }, 80);
+      }
+    }
+    canvasWrap.addEventListener('pointerup', endPointer);
+    canvasWrap.addEventListener('pointercancel', endPointer);
+
+    // 屏蔽长按呼出菜单与 iOS 捏合手势默认缩放
+    canvasWrap.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+    window.addEventListener('resize', () => { if (!viewTouched) fitInitialView(); });
+    window.addEventListener('orientationchange', () => { setTimeout(() => { if (!viewTouched) fitInitialView(); }, 120); });
+
+    // 标签恒定字号：随缩放反向调整 font-size，保持屏幕可读性
+    function updateLabelSizes() {
+      const k0 = baseScale();
+      if (!k0) return;
+      const texts = document.querySelectorAll('#nodes-layer text');
+      texts.forEach(t => {
+        const px = +t.dataset.px;
+        const base = +t.dataset.fs;
+        let fs = px / (k0 * viewScale);
+        fs = Math.max(base * 0.8, Math.min(base * 2.4, fs));
+        t.setAttribute('font-size', fs.toFixed(1));
+      });
+    }
+
+    /* =====================================================================
+     * 5. 游戏状态
+     * ===================================================================== */
+    let litNodes = new Set();
+    let victoryShown = false;
+    let quizAttempts = 0;
+    let firstTryCorrect = 0;
+    let attemptedMajors = new Set();
+
+    const svgEdgesLayer = document.getElementById('edges-layer');
+    const svgNodesLayer = document.getElementById('nodes-layer');
+    const majorCountEl = document.getElementById('major-count');
+    const minorCountEl = document.getElementById('minor-count');
+    const statusHintEl = document.getElementById('status-hint');
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalContent = document.getElementById('modal-content');
+    const toastEl = document.getElementById('toast');
+
+    const nodeMap = Object.fromEntries(NODES.map(n => [n.id, n]));
+    const IS_COARSE = window.matchMedia('(pointer: coarse)').matches;
+    const R_BOOST = IS_COARSE ? 1.3 : 1;   // 触屏上珠子整体放大
+
+    function getNeighbors(nodeId) {
+      const list = [];
+      EDGES.forEach(([a, b]) => {
+        if (a === nodeId) list.push(b);
+        else if (b === nodeId) list.push(a);
+      });
+      return list;
+    }
+
+    function getNodeState(node) {
+      if (litNodes.has(node.id)) return 'lit';
+      const neighbors = getNeighbors(node.id);
+      if (node.type === 'minor') {
+        return neighbors.some(nid => nodeMap[nid].type === 'major' && litNodes.has(nid)) ? 'explorable' : 'locked';
+      }
+      return neighbors.some(nid => nodeMap[nid].type === 'minor' && litNodes.has(nid)) ? 'explorable' : 'locked';
+    }
+
+    function initGame() {
+      litNodes = new Set(NODES.filter(n => n.initiallyLit).map(n => n.id));
+      victoryShown = false;
+      quizAttempts = 0;
+      firstTryCorrect = 0;
+      attemptedMajors = new Set();
+      viewTouched = false;
+      closeModal();
+      renderGraph();
+      updateHUD();
+      fitInitialView();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.style.opacity = '0'; }, 2400);
+    }
+
+    function updateHUD() {
+      const majors = NODES.filter(n => n.type === 'major');
+      const minors = NODES.filter(n => n.type === 'minor');
+      const litMajors = majors.filter(n => litNodes.has(n.id)).length;
+      const litMinors = minors.filter(n => litNodes.has(n.id)).length;
+      majorCountEl.textContent = litMajors + '/' + majors.length;
+      minorCountEl.textContent = litMinors + '/' + minors.length;
+
+      if (litMajors === majors.length) {
+        statusHintEl.textContent = litMinors === minors.length
+          ? '六篇九珠尽数点亮，文脉贯通'
+          : '六篇大珠已全亮！可继续拾遗剩余小珠';
+        if (!victoryShown) {
+          victoryShown = true;
+          setTimeout(() => {
+            SoundEngine.playVictory();
+            openVictoryModal(litMajors, majors.length, litMinors, minors.length);
+          }, 950);
+        }
+      } else {
+        statusHintEl.textContent = '点击淡墨虚线「小珠」启封雅注；任一相连小珠点亮后，即可挑战「待考」大珠';
+      }
+    }
+
+    /* =====================================================================
+     * 6. SVG 渲染
+     * ===================================================================== */
+    function makeText(y, anchor, fs, px, fill, weight, letterSpacing, content) {
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      t.setAttribute('y', y);
+      t.setAttribute('text-anchor', anchor);
+      t.setAttribute('fill', fill);
+      if (weight) t.setAttribute('font-weight', weight);
+      if (letterSpacing) t.setAttribute('letter-spacing', letterSpacing);
+      t.dataset.fs = fs;
+      t.dataset.px = px;
+      t.setAttribute('font-size', fs);
+      t.textContent = content;
+      return t;
+    }
+
+    function renderGraph() {
+      const majors = NODES.filter(n => n.type === 'major');
+      const allMajorsLit = majors.every(n => litNodes.has(n.id));
+
+      // 丝线
+      svgEdgesLayer.innerHTML = '';
+      EDGES.forEach(([aId, bId]) => {
+        const a = nodeMap[aId];
+        const b = nodeMap[bId];
+        const aState = getNodeState(a);
+        const bState = getNodeState(b);
+        const bothLit = aState === 'lit' && bState === 'lit';
+        const oneLit = (aState === 'lit' || bState === 'lit') && aState !== 'locked' && bState !== 'locked';
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', a.x); line.setAttribute('y1', a.y);
+        line.setAttribute('x2', b.x); line.setAttribute('y2', b.y);
+        line.classList.add('edge-line');
+
+        if (allMajorsLit) {
+          line.setAttribute('stroke', '#c4a362');
+          line.setAttribute('stroke-width', bothLit ? '2.2' : '1.4');
+          line.setAttribute('opacity', bothLit ? '0.88' : '0.52');
+        } else if (bothLit) {
+          const minorNode = a.type === 'minor' ? a : b;
+          const meta = CATEGORY_META[minorNode.tag];
+          line.setAttribute('stroke', meta ? meta.hex : '#6a8d7e');
+          line.setAttribute('stroke-width', '1.85');
+          line.setAttribute('opacity', '0.72');
+        } else if (oneLit) {
+          line.setAttribute('stroke', '#9e9788');
+          line.setAttribute('stroke-width', '1.15');
+          line.setAttribute('stroke-dasharray', '4 5');
+          line.setAttribute('opacity', '0.56');
+        } else {
+          line.setAttribute('stroke', '#d6cfc0');
+          line.setAttribute('stroke-width', '0.8');
+          line.setAttribute('opacity', '0.28');
+        }
+        svgEdgesLayer.appendChild(line);
+      });
+
+      // 珠子
+      svgNodesLayer.innerHTML = '';
+      NODES.forEach(node => {
+        const state = getNodeState(node);
+        const isMajor = node.type === 'major';
+        const r = (isMajor ? 28 : 13) * R_BOOST;
+        const catMeta = !isMajor ? (CATEGORY_META[node.tag] || CATEGORY_META['意象']) : null;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', 'translate(' + node.x + ' ' + node.y + ')');
+        g.dataset.id = node.id;
+        g.classList.add('node-group');
+        if (state === 'lit' || state === 'explorable') g.classList.add('interactive');
+
+        // 透明触控热区（触屏加大）
+        const hitR = (isMajor ? 46 : 32) * R_BOOST;
+        const hitCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        hitCircle.setAttribute('r', hitR);
+        hitCircle.setAttribute('fill', 'transparent');
+        g.appendChild(hitCircle);
+
+        // 光晕 / 待考脉冲圈
+        if (state === 'lit') {
+          const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          halo.setAttribute('r', isMajor ? r + 24 : r + 14);
+          halo.setAttribute('fill', isMajor ? (allMajorsLit ? 'url(#glow-gold)' : 'url(#glow-jade)') : catMeta.glow);
+          g.appendChild(halo);
+        } else if (state === 'explorable' && isMajor) {
+          const pulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          pulse.setAttribute('r', r + 11);
+          pulse.setAttribute('fill', 'none');
+          pulse.setAttribute('stroke', '#b88a44');
+          pulse.setAttribute('stroke-width', '1.35');
+          pulse.setAttribute('stroke-dasharray', '4 4');
+          pulse.classList.add('anim-halo');
+          g.appendChild(pulse);
+        }
+
+        // 主圆珠
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('r', r);
+        if (state === 'lit') {
+          circle.setAttribute('fill', isMajor ? 'url(#grad-major-lit)' : catMeta.grad);
+          circle.setAttribute('filter', 'url(#bead-shadow)');
+          circle.setAttribute('stroke', 'rgba(255,255,255,0.48)');
+          circle.setAttribute('stroke-width', '1.2');
+        } else if (state === 'explorable') {
+          circle.setAttribute('fill', '#faf8f2');
+          circle.setAttribute('stroke', isMajor ? '#9a6e3a' : catMeta.hex);
+          circle.setAttribute('stroke-width', isMajor ? '1.8' : '1.5');
+          circle.setAttribute('stroke-dasharray', isMajor ? '5 4' : '3 3');
+          circle.classList.add('anim-breathe');
+        } else {
+          circle.setAttribute('fill', '#ece7da');
+          circle.setAttribute('stroke', '#d6cfc0');
+          circle.setAttribute('stroke-width', '1');
+          circle.setAttribute('opacity', '0.46');
+        }
+        g.appendChild(circle);
+
+        // 高光 / 中心墨点
+        if (state === 'lit') {
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', -r * 0.28);
+          dot.setAttribute('cy', -r * 0.28);
+          dot.setAttribute('r', isMajor ? 5 * R_BOOST : 2.5 * R_BOOST);
+          dot.setAttribute('fill', '#ffffff');
+          dot.setAttribute('opacity', '0.32');
+          g.appendChild(dot);
+        } else if (state === 'explorable') {
+          const centerDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          centerDot.setAttribute('r', (isMajor ? 4 : 2.8) * R_BOOST);
+          centerDot.setAttribute('fill', isMajor ? '#9a6e3a' : catMeta.hex);
+          centerDot.setAttribute('opacity', '0.72');
+          g.appendChild(centerDot);
+        }
+
+        // 标签（未点亮大珠绝不显示篇名作者）
+        const labelFill = state === 'lit' ? '#24211c' : state === 'explorable' ? '#575249' : '#bbb4a6';
+        if (!isMajor || state === 'lit') {
+          g.appendChild(makeText(isMajor ? r + 22 : r + 17, 'middle',
+            isMajor ? 15 : 12.5, isMajor ? 16 : 13.5,
+            labelFill, (isMajor && state === 'lit') ? '600' : '400',
+            isMajor ? '2' : '1', node.title));
+        } else {
+          g.appendChild(makeText(r + 22, 'middle', 15, 15, labelFill, '400', '2', '待考之篇'));
+        }
+
+        if (isMajor && state === 'lit') {
+          g.appendChild(makeText(r + 40, 'middle', 11, 12, '#7d776a', null, null, node.author));
+        } else if (isMajor && state === 'explorable') {
+          g.appendChild(makeText(r + 40, 'middle', 11, 12, '#b88a44', null, null, '选文点亮'));
+        } else if (!isMajor && state !== 'locked') {
+          g.appendChild(makeText(-r - 8, 'middle', 10, 11, '#7d776a', null, null, node.tag));
+        }
+
+        g.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          if (suppressNextClick) return;
+          handleNodeClick(node, state);
+        });
+        svgNodesLayer.appendChild(g);
+      });
+
+      updateLabelSizes();
+    }
+
+    /* =====================================================================
+     * 7. 弹窗逻辑
+     * ===================================================================== */
+    function handleNodeClick(node, state) {
+      SoundEngine.unlock();
+      if (state === 'locked') {
+        showToast(node.type === 'major'
+          ? '需先点亮至少一颗相连小珠，方能启封此篇'
+          : '此珠隐于云雾，请先点亮与其相连的大珠');
+        return;
+      }
+      if (node.type === 'minor') {
+        openMinorModal(node, state === 'lit');
+      } else {
+        if (state === 'lit') openMajorViewModal(node);
+        else openMajorQuizModal(node);
+      }
+    }
+
+    function openModal(html) {
+      modalContent.innerHTML = html;
+      modalOverlay.classList.remove('hidden');
+      requestAnimationFrame(() => { modalOverlay.style.opacity = '1'; });
+    }
+
+    function closeModal() {
+      modalOverlay.style.opacity = '0';
+      modalContent.style.transform = '';
+      setTimeout(() => { modalOverlay.classList.add('hidden'); }, 250);
+    }
+
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+
+    // 移动端抽屉下拉关闭
+    let sheetDrag = null;
+    modalContent.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' || window.innerWidth >= 768) return;
+      sheetDrag = { y: e.clientY, scroll: modalContent.scrollTop, dy: 0 };
+    });
+    modalContent.addEventListener('pointermove', (e) => {
+      if (!sheetDrag) return;
+      const dy = e.clientY - sheetDrag.y;
+      if (sheetDrag.scroll <= 0 && dy > 0) {
+        sheetDrag.dy = dy;
+        modalContent.style.transform = 'translateY(' + dy + 'px)';
+      } else if (sheetDrag.dy > 0) {
+        const nd = Math.max(0, dy);
+        sheetDrag.dy = nd;
+        modalContent.style.transform = nd > 0 ? 'translateY(' + nd + 'px)' : '';
+      }
+    });
+    function endSheetDrag() {
+      if (!sheetDrag) return;
+      if (sheetDrag.dy > 90) closeModal();
+      else modalContent.style.transform = '';
+      sheetDrag = null;
+    }
+    modalContent.addEventListener('pointerup', endSheetDrag);
+    modalContent.addEventListener('pointercancel', endSheetDrag);
+
+    // 小珠雅注
+    function openMinorModal(node, alreadyLit) {
+      const catName = node.tag || '意象';
+      const meta = CATEGORY_META[catName] || CATEGORY_META['意象'];
+      openModal(
+        '<div class="grabber"></div>' +
+        '<div class="m-head m-head-center">' +
+          '<div class="m-title-row">' +
+            '<span class="m-badge" style="background:' + meta.badgeBg + ';color:' + meta.badgeText + ';">' + catName + '</span>' +
+            '<h2 class="m-h2">' + node.title + '</h2>' +
+          '</div>' +
+          '<button class="m-close" aria-label="关闭">&times;</button>' +
+        '</div>' +
+        '<p class="m-body">' + node.content + '</p>' +
+        '<p class="m-src">—— 出处：' + node.source + '</p>' +
+        '<div class="m-actions">' +
+          '<button id="btn-light-minor" class="m-btn ' + (alreadyLit ? 'm-btn-ghost' : 'm-btn-solid') + '"' +
+          (alreadyLit ? '' : ' style="background:' + meta.hex + ';"') + '>' +
+          (alreadyLit ? '合上书页' : '知其意 · 点亮此珠') + '</button>' +
+        '</div>'
+      );
+      modalContent.querySelector('.m-close').onclick = closeModal;
+      document.getElementById('btn-light-minor').onclick = () => {
+        if (!alreadyLit) {
+          litNodes.add(node.id);
+          SoundEngine.playMinorChime();
+          renderGraph();
+          updateHUD();
+        }
+        closeModal();
+      };
+    }
+
+    // 已点亮大珠：揭晓篇名赏析
+    function openMajorViewModal(node) {
+      openModal(
+        '<div class="grabber"></div>' +
+        '<div class="m-head">' +
+          '<div>' +
+            '<h2 class="m-h2 m-h2-lg">' + node.title + '</h2>' +
+            '<p class="m-sub">' + node.author + '</p>' +
+          '</div>' +
+          '<div class="m-title-row">' +
+            '<span class="seal-stamp" style="font-size:10px;">已<br>亮</span>' +
+            '<button class="m-close" aria-label="关闭">&times;</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="poem-box"><p class="poem-text">' + node.poem + '</p></div>' +
+        '<p class="m-note">' + node.note + '</p>' +
+        '<div class="m-actions">' +
+          '<button class="m-btn m-btn-ghost" id="btn-close-view">卷轴轻合</button>' +
+        '</div>'
+      );
+      modalContent.querySelector('.m-close').onclick = closeModal;
+      document.getElementById('btn-close-view').onclick = closeModal;
+    }
+
+    // 未点亮大珠：四选一挑战
+    function openMajorQuizModal(node) {
+      const letters = ['甲', '乙', '丙', '丁'];
+      const optionsHtml = node.quiz.options.map((opt, idx) =>
+        '<button data-idx="' + idx + '" class="quiz-opt">' +
+          '<span class="opt-letter">' + letters[idx] + '</span>' +
+          '<span style="line-height:1.6;">' + opt + '</span>' +
+        '</button>'
+      ).join('');
+
+      openModal(
+        '<div class="grabber"></div>' +
+        '<div class="m-head">' +
+          '<div>' +
+            '<p class="m-sub-amber">辨文点亮 · 四选一</p>' +
+            '<h2 class="m-h2" style="margin-top:2px;">待考之篇</h2>' +
+          '</div>' +
+          '<button class="m-close touch-btn" style="font-size:20px;" aria-label="关闭">&times;</button>' +
+        '</div>' +
+        '<p class="quiz-q">' + node.quiz.question + '</p>' +
+        '<div class="quiz-list">' + optionsHtml + '</div>' +
+        '<div id="quiz-feedback" class="quiz-feedback"></div>'
+      );
+      modalContent.querySelector('.m-close').onclick = closeModal;
+
+      const feedbackEl = document.getElementById('quiz-feedback');
+      let resolved = false;
+
+      modalContent.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (resolved) return;
+          const isCorrect = Number(btn.dataset.idx) === node.quiz.answer;
+
+          if (!attemptedMajors.has(node.id)) {
+            attemptedMajors.add(node.id);
+            quizAttempts++;
+            if (isCorrect) firstTryCorrect++;
+          }
+
+          if (isCorrect) {
+            resolved = true;
+            SoundEngine.playMajorChord();
+            litNodes.add(node.id);
+            btn.classList.add('correct');
+            feedbackEl.innerHTML = '<span class="fb-ok">辨识无误！此篇正是<strong>《' + node.title + '》</strong>（' + node.author + '）</span>';
+            renderGraph();
+            updateHUD();
+            setTimeout(() => { openMajorViewModal(node); }, 1150);
+          } else {
+            SoundEngine.playSoftThud();
+            btn.classList.add('anim-shake', 'wrong');
+            feedbackEl.innerHTML = '<span class="fb-bad">非此篇之文，请再观线索。</span>';
+            setTimeout(() => { btn.classList.remove('anim-shake'); }, 450);
+          }
+        });
+      });
+    }
+
+    // 通关题跋
+    function openVictoryModal(litMajors, totalMajors, litMinors, totalMinors) {
+      const rate = quizAttempts > 0 ? Math.round((firstTryCorrect / quizAttempts) * 100) : 100;
+      openModal(
+        '<div class="grabber"></div>' +
+        '<div class="v-wrap">' +
+          '<div class="v-seal seal-stamp">文脉<br>贯通</div>' +
+          '<h2 class="v-title">珠联璧合</h2>' +
+          '<p class="v-text">六篇经典已尽数揭晓，素宣之上微金流转。<br>千年文脉，此刻在指尖串珠成网。</p>' +
+          '<div class="v-stats">' +
+            '<div><div class="v-num">' + litMajors + '/' + totalMajors + '</div><div class="v-label">点亮大珠</div></div>' +
+            '<div><div class="v-num">' + litMinors + '/' + totalMinors + '</div><div class="v-label">拾得小珠</div></div>' +
+            '<div><div class="v-num v-num-gold">' + rate + '%</div><div class="v-label">一次答对</div></div>' +
+          '</div>' +
+          '<div class="v-actions">' +
+            '<button class="m-btn m-btn-ghost" id="btn-stay">留步赏图</button>' +
+            '<button class="m-btn m-btn-solid v-replay" id="btn-replay">重展画卷</button>' +
+          '</div>' +
+        '</div>'
+      );
+      document.getElementById('btn-stay').onclick = closeModal;
+      document.getElementById('btn-replay').onclick = initGame;
+    }
+
+    /* =====================================================================
+     * 8. 顶部开关
+     * ===================================================================== */
+    const legendBar = document.getElementById('legend-bar');
+    document.getElementById('legend-toggle').addEventListener('click', () => legendBar.classList.toggle('hidden'));
+    document.getElementById('legend-close').addEventListener('click', () => legendBar.classList.add('hidden'));
+
+    document.getElementById('audio-toggle').addEventListener('click', () => {
+      SoundEngine.muted = !SoundEngine.muted;
+      document.getElementById('icon-sound-on').style.display = SoundEngine.muted ? 'none' : '';
+      document.getElementById('icon-sound-off').style.display = SoundEngine.muted ? '' : 'none';
+      if (!SoundEngine.muted) SoundEngine.playMinorChime();
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      initGame();
+      showToast('已重展宣纸珠图');
+    });
+
+    window.addEventListener('DOMContentLoaded', initGame);
+  </script>
+</body>
+</html>
