@@ -526,116 +526,121 @@
     const NODES = [
       {
         id: 'guanju', type: 'major', title: '关雎', author: '《诗经·周南》 · 西周初',
-        x: 400, y: 240, initiallyLit: true,
+        x: 400, y: 270, initiallyLit: true,
         poem: '关关雎鸠，在河之洲。窈窕淑女，君子好逑。\n参差荇菜，左右流之。窈窕淑女，寤寐求之。\n求之不得，寤寐思服。悠哉悠哉，辗转反侧。\n参差荇菜，左右采之。窈窕淑女，琴瑟友之。\n参差荇菜，左右芼之。窈窕淑女，钟鼓乐之。',
         note: '“乐而不淫，哀而不伤”（孔子）——比兴之始，温柔敦厚。',
         quiz: { options: [
           { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: true, why: '' },
-          { text: '子曰：学而时习之，不亦说乎', correct: false, why: '散文语录，非诗体，亦无男女之思' },
-          { text: '昔我往矣，杨柳依依。今我来思，雨雪霏霏', correct: false, why: '虽同出《诗经》、同有草木，然写征人归乡之哀，非婚恋之思' },
-          { text: '朝饮木兰之坠露兮，夕餐秋菊之落英', correct: false, why: '骚体写修能自洁，非四言古诗，亦非恋歌' }
+          { text: '子曰：学而时习之，不亦说乎', correct: false, why: '散文语录，非重章叠句之诗体' },
+          { text: '路漫漫其修远兮，吾将上下而求索', correct: false, why: '骚体，非四言重章之《诗》' },
+          { text: '北冥有鱼，其名为鲲。鲲之大，不知其几千里也', correct: false, why: '散文寓言，非四言恋歌' }
         ] }
       },
       {
         id: 'caiwei', type: 'major', title: '采薇', author: '《诗经·小雅》 · 西周末',
-        x: 599, y: 430, initiallyLit: false,
+        x: 114, y: 765, initiallyLit: false,
         poem: '采薇采薇，薇亦作止。曰归曰归，岁亦莫止。\n靡室靡家，玁狁之故。不遑启居，玁狁之故。\n……\n昔我往矣，杨柳依依。今我来思，雨雪霏霏。\n行道迟迟，载渴载饥。我心伤悲，莫知我哀！',
         note: '末章以杨柳、雨雪对写今昔，千古离别之祖。',
         quiz: { options: [
           { text: '昔我往矣，杨柳依依。今我来思，雨雪霏霏', correct: true, why: '' },
-          { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: false, why: '虽四言起兴，然写君子求偶，无征戍怀人之痛' },
-          { text: '子曰：人不知而不愠，不亦君子乎', correct: false, why: '散文论修身，非《诗》之怀人' },
-          { text: '路漫漫其修远兮，吾将上下而求索', correct: false, why: '骚体写放逐之忠，非征人还乡之叹' }
+          { text: '子曰：人不知而不愠，不亦君子乎', correct: false, why: '散文，非起兴重章之《诗》' },
+          { text: '北冥有鱼，其名为鲲', correct: false, why: '散文寓言，非《诗》之体' },
+          { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: false, why: '虽同四言重章，然写君子求偶，无征戍家国之痛' }
         ] }
       },
       {
         id: 'zijin', type: 'major', title: '子衿', author: '《诗经·郑风》 · 春秋',
-        x: 599, y: 810, initiallyLit: false,
+        x: 686, y: 765, initiallyLit: false,
         poem: '青青子衿，悠悠我心。纵我不往，子宁不嗣音？\n青青子佩，悠悠我思。纵我不往，子宁不来？\n挑兮达兮，在城阙兮。一日不见，如三月兮。',
         note: '城阙候人，一日三秋，婉而多怨。',
         quiz: { options: [
           { text: '青青子衿，悠悠我心。纵我不往，子宁不嗣音', correct: true, why: '' },
-          { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: false, why: '虽同为恋歌，然写君子之求，非候人之怨' },
-          { text: '子曰：学而时习之，不亦说乎', correct: false, why: '散文语录，非四言情诗' },
-          { text: '北冥有鱼，其名为鲲。鲲之大，不知其几千里也', correct: false, why: '散文寓言，非韵语，亦无一日三秋之思' }
+          { text: '北冥有鱼，其名为鲲。鲲之大，不知其几千里也', correct: false, why: '散文寓言，非恋歌' },
+          { text: '路漫漫其修远兮，吾将上下而求索', correct: false, why: '骚体忠君之叹，非《郑风》之怀人' },
+          { text: '昔我往矣，杨柳依依', correct: false, why: '虽同为怀人，然是征戍还乡之悲，无候人之恋' }
         ] }
       },
       {
         id: 'lunyu', type: 'major', title: '论语 · 学而（节选）', author: '孔子及其弟子 · 春秋末',
-        x: 400, y: 1000, initiallyLit: false,
+        x: 114, y: 435, initiallyLit: false,
         poem: '子曰：学而时习之，不亦说乎？有朋自远方来，不亦乐乎？人不知而不愠，不亦君子乎？',
         note: '《论语》开卷，为己之学，人不知而不愠。',
         quiz: { options: [
           { text: '子曰：学而时习之，不亦说乎？有朋自远方来，不亦乐乎', correct: true, why: '' },
           { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: false, why: '韵文恋歌，非语录体说理' },
-          { text: '北冥有鱼，其名为鲲。鲲之大，不知其几千里也', correct: false, why: '同为散文，然是道家寓言，言逍遥无待，非修身之学' },
-          { text: '长太息以掩涕兮，哀民生之多艰', correct: false, why: '骚体忠君之叹，非论学之语' }
+          { text: '昔我往矣，杨柳依依。今我来思，雨雪霏霏', correct: false, why: '韵文，非散文' },
+          { text: '路漫漫其修远兮，吾将上下而求索', correct: false, why: '虽同为忧患之声，然是骚体放逐之叹，非孔门论学之语' }
         ] }
       },
       {
         id: 'xiaoyao', type: 'major', title: '逍遥游（节选）', author: '《庄子》 · 战国',
-        x: 201, y: 810, initiallyLit: false,
+        x: 400, y: 930, initiallyLit: false,
         poem: '北冥有鱼，其名为鲲。鲲之大，不知其几千里也；化而为鸟，其名为鹏。鹏之背，不知其几千里也；怒而飞，其翼若垂天之云。',
         note: '小大之辩，无待之境——先秦散文之极观。',
         quiz: { options: [
           { text: '北冥有鱼，其名为鲲。鲲之大，不知其几千里也', correct: true, why: '' },
-          { text: '子曰：学而时习之，不亦说乎', correct: false, why: '同为散文，然是儒家语录，非鲲鹏之寓言' },
-          { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: false, why: '韵文恋歌，非散文' },
-          { text: '青青子衿，悠悠我心', correct: false, why: '四言情诗，非寓言，亦无逍遥之旨' }
+          { text: '子曰：学而时习之，不亦说乎', correct: false, why: '同为散文，然言修身，非鲲鹏之寓言' },
+          { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: false, why: '四言恋诗，非散文寓言' },
+          { text: '长太息以掩涕兮，哀民生之多艰', correct: false, why: '虽同为浪漫之想，然是骚体忠君，非鲲鹏寓言' }
         ] }
       },
       {
         id: 'lisao', type: 'major', title: '离骚（节选）', author: '屈原 · 战国末',
-        x: 201, y: 430, initiallyLit: false,
+        x: 686, y: 435, initiallyLit: false,
         poem: '长太息以掩涕兮，哀民生之多艰。\n……\n路漫漫其修远兮，吾将上下而求索。',
         note: '香草美人，忠而见疑——上下求索，至死不改。',
         quiz: { options: [
           { text: '路漫漫其修远兮，吾将上下而求索', correct: true, why: '' },
-          { text: '昔我往矣，杨柳依依。今我来思，雨雪霏霏', correct: false, why: '四言写征人之哀，非骚体，亦非放逐之忠' },
-          { text: '子曰：有朋自远方来，不亦乐乎', correct: false, why: '散文语录，非诗' },
-          { text: '北冥有鱼，其名为鲲', correct: false, why: '散文寓言，无香草之象，亦无家国忠君之思' }
+          { text: '子曰：有朋自远方来，不亦乐乎', correct: false, why: '散文语录，非骚体' },
+          { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: false, why: '四言恋诗，非骚体' },
+          { text: '昔我往矣，杨柳依依。今我来思，雨雪霏霏', correct: false, why: '虽同为家国之音，然是四言征戍之哀，非放逐之忠' }
         ] }
       },
 
-      { id: 'm_chongzhang', type: 'minor', cat: 'genre', title: '重章叠句', x: 262, y: 368,
+      { id: 'm_chongzhang', type: 'minor', cat: 'genre', title: '重章叠句', x: 257, y: 517,
         content: '章句复叠，少易其字而意渐深——《诗经》之常体。',
         source: '《诗经》章法' },
-      { id: 'm_bixing', type: 'minor', cat: 'imagery', title: '比兴', x: 340, y: 295,
-        content: '先言他物以引起所咏之词——雎鸠荇菜、采薇之薇，皆所谓兴。',
-        source: '《诗经》' },
-      { id: 'm_huairen', type: 'minor', cat: 'thought', title: '怀人', x: 644, y: 620,
+      { id: 'm_huairen', type: 'minor', cat: 'imagery', title: '怀人', x: 400, y: 765,
         content: '征人念其乡关，女子候于城阙——所思在远道。',
         source: '《小雅》 · 《郑风》' },
-      { id: 'm_shijiao', type: 'minor', cat: 'thought', title: '诗教', x: 527, y: 934,
-        content: '孔门以《诗》设教：不学诗，无以言；迩之事父，远之事君。',
-        source: '《论语·季氏》' },
-      { id: 'm_siwuxie', type: 'minor', cat: 'thought', title: '思无邪', x: 471, y: 876,
-        content: '子曰：《诗》三百，一言以蔽之，曰思无邪。',
-        source: '《论语·为政》' },
-      { id: 'm_shuoli', type: 'minor', cat: 'genre', title: '说理', x: 268, y: 928,
+      { id: 'm_liange', type: 'minor', cat: 'genre', title: '恋歌', x: 543, y: 517,
+        content: '琴瑟友之，悠悠我心——男女相悦之歌。',
+        source: '《诗经》情诗' },
+      { id: 'm_shuoli', type: 'minor', cat: 'genre', title: '说理', x: 257, y: 682,
         content: '或出以语录，或托之寓言——先秦诸子说理之体。',
         source: '诸子散文' },
-      { id: 'm_langman', type: 'minor', cat: 'thought', title: '浪漫', x: 158, y: 655,
+      { id: 'm_langman', type: 'minor', cat: 'thought', title: '浪漫', x: 543, y: 682,
         content: '鲲鹏图南，上下求索——“庄骚”并为浪漫主义之源。',
         source: '文学史通称' },
-      { id: 'm_bixingjituo', type: 'minor', cat: 'imagery', title: '比兴寄托', x: 158, y: 585,
-        content: '善鸟香草以配忠贞——屈子之寄托，亦庄子寓言之伦。',
-        source: '王逸《楚辞章句》' },
-      { id: 'm_fengsao', type: 'minor', cat: 'genre', title: '风骚', x: 255, y: 300,
-        content: '《国风》《离骚》之并称：一为现实主义源头，一为浪漫主义之祖。',
-        source: '文学史通称' }
+      { id: 'm_youhuan', type: 'minor', cat: 'thought', title: '忧患', x: 400, y: 435,
+        content: '哀民生之多艰，人无远虑——圣贤忧道，诗人忧时。',
+        source: '《离骚》 · 《论语》' },
+      { id: 'm_feiniao', type: 'minor', cat: 'imagery', title: '飞鸟', x: 400, y: 560,
+        content: '雎鸠和鸣于河洲，鲲鹏图南而飞——先秦善借飞鸟起情与言志。',
+        source: '《诗经》 · 《庄子》' },
+      { id: 'm_jiaguo', type: 'minor', cat: 'thought', title: '家国', x: 362, y: 625,
+        content: '戍役之哀，放逐之忠——身可离国，心不能忘。',
+        source: '《采薇》 · 《离骚》' },
+      { id: 'm_siwuxie', type: 'minor', cat: 'thought', title: '思无邪', x: 438, y: 625,
+        content: '子曰：《诗》三百，一言以蔽之，曰思无邪。',
+        source: '《论语·为政》' }
     ];
 
     // 拓扑（已验证）：大珠 guanju 3 / caiwei 5 / zijin 4 / lunyu 3 / xiaoyao 3 / lisao 3
     // 小珠均 >=2：shi 4 / wen 2 / cao 3 / chengque 2 / rijiu 2 / wendui 2 / qingsi 2 / jiaguo 2 / chushi 2
     // 环形拓扑：六珠按时序围环，小珠只连相邻两珠（2-1-2-1-2-1 分布，每大珠恰 3 小珠）
+    // 三角柱网：六珠两两错位成两个三角形（诗经三篇 / 论庄骚三篇），三辐条过心
+    // 每颗大珠的 3 颗小珠，分别通向 3 颗不同的大珠
     const EDGES = [
-      ['guanju', 'm_chongzhang'], ['guanju', 'm_bixing'], ['guanju', 'm_fengsao'],
-      ['caiwei', 'm_chongzhang'], ['caiwei', 'm_bixing'], ['caiwei', 'm_huairen'],
-      ['zijin', 'm_huairen'], ['zijin', 'm_shijiao'], ['zijin', 'm_siwuxie'],
-      ['lunyu', 'm_shijiao'], ['lunyu', 'm_siwuxie'], ['lunyu', 'm_shuoli'],
-      ['xiaoyao', 'm_shuoli'], ['xiaoyao', 'm_langman'], ['xiaoyao', 'm_bixingjituo'],
-      ['lisao', 'm_langman'], ['lisao', 'm_bixingjituo'], ['lisao', 'm_fengsao']
+      ['guanju', 'm_chongzhang'], ['caiwei', 'm_chongzhang'],
+      ['caiwei', 'm_huairen'], ['zijin', 'm_huairen'],
+      ['zijin', 'm_liange'], ['guanju', 'm_liange'],
+      ['lunyu', 'm_shuoli'], ['xiaoyao', 'm_shuoli'],
+      ['xiaoyao', 'm_langman'], ['lisao', 'm_langman'],
+      ['lisao', 'm_youhuan'], ['lunyu', 'm_youhuan'],
+      ['guanju', 'm_feiniao'], ['xiaoyao', 'm_feiniao'],
+      ['caiwei', 'm_jiaguo'], ['lisao', 'm_jiaguo'],
+      ['zijin', 'm_siwuxie'], ['lunyu', 'm_siwuxie']
     ];
 
 
