@@ -337,9 +337,9 @@
 
     <div class="top-actions">
       <div class="counter">
-        <span>大珠 <b id="major-count">1/6</b></span>
+        <span>大珠 <b id="major-count">0/9</b></span>
         <span class="dot">·</span>
-        <span>小珠 <b id="minor-count">0/9</b></span>
+        <span>小珠 <b id="minor-count">0/12</b></span>
       </div>
       <button id="legend-toggle" aria-label="图例与规则" class="touch-btn">图例</button>
       <button id="audio-toggle" aria-label="音效开关" class="touch-btn" style="padding:0;">
@@ -361,7 +361,7 @@
       <span>珠类与规则</span>
       <button id="legend-close" class="legend-close">收起</button>
     </div>
-    <p>每颗小珠连 ≥2 大珠，每颗大珠连 ≥3 小珠。点开「小珠」读其注即点亮；凭已亮小珠给出的线索，到「待考」大珠处择出其诗——选对即揭晓篇名作者，并激活与其相连的其余小珠。</p>
+    <p>每颗小珠连 ≥2 大珠，小珠按篇目所需分配。开局从「关雎·蒹葭·静女」中任选一篇挑战；点开「小珠」读其注即点亮；凭已亮小珠给出的线索，到「待考」大珠处择出其诗——选对即揭晓并激活相连小珠。</p>
   </div>
 
   <main id="canvas-wrap" class="stage">
@@ -414,7 +414,7 @@
   </main>
 
   <footer class="statusbar">
-    <p id="status-hint" class="hint">点「小珠」读注即点亮；凭线索挑战「待考」大珠</p>
+    <p id="status-hint" class="hint">任选一颗「待考」大珠开局；点「小珠」读注得线索</p>
   </footer>
   <button id="btn-reset" class="replay-btn">重温</button>
 
@@ -525,123 +525,168 @@
      * ===================================================================== */
     const NODES = [
       {
-        id: 'guanju', type: 'major', title: '关雎', author: '《诗经·周南》 · 西周初',
-        x: 400, y: 270, initiallyLit: true,
+        id: 'guanju', type: 'major', title: '关雎', author: '《诗经·周南》 · 周初',
+        x: 400, y: 500, initiallyLit: false,
         poem: '关关雎鸠，在河之洲。窈窕淑女，君子好逑。\n参差荇菜，左右流之。窈窕淑女，寤寐求之。\n求之不得，寤寐思服。悠哉悠哉，辗转反侧。\n参差荇菜，左右采之。窈窕淑女，琴瑟友之。\n参差荇菜，左右芼之。窈窕淑女，钟鼓乐之。',
         note: '“乐而不淫，哀而不伤”（孔子）——比兴之始，温柔敦厚。',
         quiz: { options: [
           { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: true, why: '' },
-          { text: '子曰：学而时习之，不亦说乎', correct: false, why: '散文语录，非重章叠句之诗体' },
-          { text: '路漫漫其修远兮，吾将上下而求索', correct: false, why: '骚体，非四言重章之《诗》' },
-          { text: '北冥有鱼，其名为鲲。鲲之大，不知其几千里也', correct: false, why: '散文寓言，非四言恋歌' }
+          { text: '少壮不努力，老大徒伤悲', correct: false, why: '五言劝诫，非婚恋之歌' },
+          { text: '黄河远上白云间，一片孤城万仞山', correct: false, why: '七言边塞，非四言恋歌' },
+          { text: '天街小雨润如酥，草色遥看近却无', correct: false, why: '七言写景，非恋歌' }
         ] }
       },
       {
-        id: 'caiwei', type: 'major', title: '采薇', author: '《诗经·小雅》 · 西周末',
-        x: 114, y: 765, initiallyLit: false,
+        id: 'jianjia', type: 'major', title: '蒹葭', author: '《诗经·秦风》 · 春秋',
+        x: 250, y: 720, initiallyLit: false,
+        poem: '蒹葭苍苍，白露为霜。所谓伊人，在水一方。\n溯洄从之，道阻且长。溯游从之，宛在水中央。',
+        note: '秋水伊人，可望不可即——《诗经》中最朦胧的追寻。',
+        quiz: { options: [
+          { text: '蒹葭苍苍，白露为霜。所谓伊人，在水一方', correct: true, why: '' },
+          { text: '少壮不努力，老大徒伤悲', correct: false, why: '五言劝诫，非怀人之什' },
+          { text: '两个黄鹂鸣翠柳，一行白鹭上青天', correct: false, why: '七言写景，非怀人' },
+          { text: '谁知盘中餐，粒粒皆辛苦', correct: false, why: '五言悯农，非怀人' }
+        ] }
+      },
+      {
+        id: 'jingnv', type: 'major', title: '静女', author: '《诗经·邶风》 · 春秋',
+        x: 550, y: 720, initiallyLit: false,
+        poem: '静女其姝，俟我于城隅。爱而不见，搔首踟蹰。\n静女其娈，贻我彤管。彤管有炜，说怿女美。\n自牧归荑，洵美且异。匪女之为美，美人之贻。',
+        note: '城隅约会，爱而不见，搔首踟蹰——小儿女情态如画。',
+        quiz: { options: [
+          { text: '静女其姝，俟我于城隅。爱而不见，搔首踟蹰', correct: true, why: '' },
+          { text: '少壮不努力，老大徒伤悲', correct: false, why: '五言劝诫，非婚恋之歌' },
+          { text: '黄河远上白云间，一片孤城万仞山', correct: false, why: '七言边塞，非婚恋' },
+          { text: '松下问童子，言师采药去', correct: false, why: '五言寻访，非婚恋' }
+        ] }
+      },
+      {
+        id: 'taoyao', type: 'major', title: '桃夭', author: '《诗经·周南》 · 周初',
+        x: 400, y: 290, initiallyLit: false,
+        poem: '桃之夭夭，灼灼其华。之子于归，宜其室家。\n桃之夭夭，有蕡其实。之子于归，宜其家室。\n桃之夭夭，其叶蓁蓁。之子于归，宜其家人。',
+        note: '以桃花起兴，贺人于归——开千古词赋咏美人之祖。',
+        quiz: { options: [
+          { text: '桃之夭夭，灼灼其华。之子于归，宜其室家', correct: true, why: '' },
+          { text: '少壮不努力，老大徒伤悲', correct: false, why: '五言劝诫，非贺婚之诗' },
+          { text: '国破山河在，城春草木深', correct: false, why: '五言伤乱，非婚恋' },
+          { text: '床前明月光，疑是地上霜', correct: false, why: '五言望月，非婚恋' }
+        ] }
+      },
+      {
+        id: 'fuyi', type: 'major', title: '芣苢', author: '《诗经·周南》 · 周初',
+        x: 114, y: 455, initiallyLit: false,
+        poem: '采采芣苢，薄言采之。采采芣苢，薄言有之。\n采采芣苢，薄言掇之。采采芣苢，薄言捋之。\n采采芣苢，薄言袺之。采采芣苢，薄言襭之。',
+        note: '采采重章，往复回环——劳动之歌，自然成韵。',
+        quiz: { options: [
+          { text: '采采芣苢，薄言采之。采采芣苢，薄言有之', correct: true, why: '' },
+          { text: '锄禾日当午，汗滴禾下土', correct: false, why: '虽写劳作，然是五言近体，非重章采摘之歌' },
+          { text: '春眠不觉晓，处处闻啼鸟', correct: false, why: '五言写景，非劳作' },
+          { text: '红豆生南国，春来发几枝', correct: false, why: '五言情思，非劳作' }
+        ] }
+      },
+      {
+        id: 'caiwei', type: 'major', title: '采薇', author: '《诗经·小雅》 · 西周',
+        x: 114, y: 785, initiallyLit: false,
         poem: '采薇采薇，薇亦作止。曰归曰归，岁亦莫止。\n靡室靡家，玁狁之故。不遑启居，玁狁之故。\n……\n昔我往矣，杨柳依依。今我来思，雨雪霏霏。\n行道迟迟，载渴载饥。我心伤悲，莫知我哀！',
         note: '末章以杨柳、雨雪对写今昔，千古离别之祖。',
         quiz: { options: [
           { text: '昔我往矣，杨柳依依。今我来思，雨雪霏霏', correct: true, why: '' },
-          { text: '子曰：人不知而不愠，不亦君子乎', correct: false, why: '散文，非起兴重章之《诗》' },
-          { text: '北冥有鱼，其名为鲲', correct: false, why: '散文寓言，非《诗》之体' },
-          { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: false, why: '虽同四言重章，然写君子求偶，无征戍家国之痛' }
+          { text: '春种一粒粟，秋收万颗子', correct: false, why: '五言悯农，非征役之哀' },
+          { text: '欲穷千里目，更上一层楼', correct: false, why: '五言言志，无民生疾苦' },
+          { text: '葡萄美酒夜光杯，欲饮琵琶马上催', correct: false, why: '七言，非重章叠唱之诗' }
         ] }
       },
       {
         id: 'zijin', type: 'major', title: '子衿', author: '《诗经·郑风》 · 春秋',
-        x: 686, y: 765, initiallyLit: false,
+        x: 686, y: 455, initiallyLit: false,
         poem: '青青子衿，悠悠我心。纵我不往，子宁不嗣音？\n青青子佩，悠悠我思。纵我不往，子宁不来？\n挑兮达兮，在城阙兮。一日不见，如三月兮。',
         note: '城阙候人，一日三秋，婉而多怨。',
         quiz: { options: [
           { text: '青青子衿，悠悠我心。纵我不往，子宁不嗣音', correct: true, why: '' },
-          { text: '北冥有鱼，其名为鲲。鲲之大，不知其几千里也', correct: false, why: '散文寓言，非恋歌' },
-          { text: '路漫漫其修远兮，吾将上下而求索', correct: false, why: '骚体忠君之叹，非《郑风》之怀人' },
-          { text: '昔我往矣，杨柳依依', correct: false, why: '虽同为怀人，然是征戍还乡之悲，无候人之恋' }
+          { text: '海内存知己，天涯若比邻', correct: false, why: '五言赠别，言友情而非恋怀' },
+          { text: '会当凌绝顶，一览众山小', correct: false, why: '五言言志，非怀人之什' },
+          { text: '春种一粒粟，秋收万颗子', correct: false, why: '五言悯农，非怀人' }
         ] }
       },
       {
-        id: 'lunyu', type: 'major', title: '论语 · 学而（节选）', author: '孔子及其弟子 · 春秋末',
-        x: 114, y: 435, initiallyLit: false,
-        poem: '子曰：学而时习之，不亦说乎？有朋自远方来，不亦乐乎？人不知而不愠，不亦君子乎？',
-        note: '《论语》开卷，为己之学，人不知而不愠。',
+        id: 'luming', type: 'major', title: '鹿鸣', author: '《诗经·小雅》 · 西周',
+        x: 686, y: 785, initiallyLit: false,
+        poem: '呦呦鹿鸣，食野之苹。我有嘉宾，鼓瑟吹笙。\n吹笙鼓簧，承筐是将。人之好我，示我周行。',
+        note: '宴群臣嘉宾，鼓瑟吹笙——燕飨诗之正。',
         quiz: { options: [
-          { text: '子曰：学而时习之，不亦说乎？有朋自远方来，不亦乐乎', correct: true, why: '' },
-          { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: false, why: '韵文恋歌，非语录体说理' },
-          { text: '昔我往矣，杨柳依依。今我来思，雨雪霏霏', correct: false, why: '韵文，非散文' },
-          { text: '路漫漫其修远兮，吾将上下而求索', correct: false, why: '虽同为忧患之声，然是骚体放逐之叹，非孔门论学之语' }
+          { text: '呦呦鹿鸣，食野之苹。我有嘉宾，鼓瑟吹笙', correct: true, why: '' },
+          { text: '春眠不觉晓，处处闻啼鸟', correct: false, why: '五言写景，非宴乐' },
+          { text: '独在异乡为异客，每逢佳节倍思亲', correct: false, why: '七言怀人，非宴乐' },
+          { text: '千山鸟飞绝，万径人踪灭', correct: false, why: '五言写景，非宴乐' }
         ] }
       },
       {
-        id: 'xiaoyao', type: 'major', title: '逍遥游（节选）', author: '《庄子》 · 战国',
-        x: 400, y: 930, initiallyLit: false,
-        poem: '北冥有鱼，其名为鲲。鲲之大，不知其几千里也；化而为鸟，其名为鹏。鹏之背，不知其几千里也；怒而飞，其翼若垂天之云。',
-        note: '小大之辩，无待之境——先秦散文之极观。',
+        id: 'shuoshu', type: 'major', title: '硕鼠', author: '《诗经·魏风》 · 春秋',
+        x: 400, y: 950, initiallyLit: false,
+        poem: '硕鼠硕鼠，无食我黍！三岁贯女，莫我肯顾。\n逝将去女，适彼乐土。乐土乐土，爰得我所。',
+        note: '呼告重章，刺贪而欲去——“逝将去女，适彼乐土”。',
         quiz: { options: [
-          { text: '北冥有鱼，其名为鲲。鲲之大，不知其几千里也', correct: true, why: '' },
-          { text: '子曰：学而时习之，不亦说乎', correct: false, why: '同为散文，然言修身，非鲲鹏之寓言' },
-          { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: false, why: '四言恋诗，非散文寓言' },
-          { text: '长太息以掩涕兮，哀民生之多艰', correct: false, why: '虽同为浪漫之想，然是骚体忠君，非鲲鹏寓言' }
-        ] }
-      },
-      {
-        id: 'lisao', type: 'major', title: '离骚（节选）', author: '屈原 · 战国末',
-        x: 686, y: 435, initiallyLit: false,
-        poem: '长太息以掩涕兮，哀民生之多艰。\n……\n路漫漫其修远兮，吾将上下而求索。',
-        note: '香草美人，忠而见疑——上下求索，至死不改。',
-        quiz: { options: [
-          { text: '路漫漫其修远兮，吾将上下而求索', correct: true, why: '' },
-          { text: '子曰：有朋自远方来，不亦乐乎', correct: false, why: '散文语录，非骚体' },
-          { text: '关关雎鸠，在河之洲。窈窕淑女，君子好逑', correct: false, why: '四言恋诗，非骚体' },
-          { text: '昔我往矣，杨柳依依。今我来思，雨雪霏霏', correct: false, why: '虽同为家国之音，然是四言征戍之哀，非放逐之忠' }
+          { text: '硕鼠硕鼠，无食我黍。三岁贯女，莫我肯顾', correct: true, why: '' },
+          { text: '春种一粒粟，秋收万颗子', correct: false, why: '虽悯农，然是五言近体，非呼告重章' },
+          { text: '但愿人长久，千里共婵娟', correct: false, why: '宋人词意，非刺世' },
+          { text: '朝辞白帝彩云间，千里江陵一日还', correct: false, why: '七言行旅，非刺世' }
         ] }
       },
 
-      { id: 'm_chongzhang', type: 'minor', cat: 'genre', title: '重章叠句', x: 257, y: 517,
-        content: '章句复叠，少易其字而意渐深——《诗经》之常体。',
-        source: '《诗经》章法' },
-      { id: 'm_huairen', type: 'minor', cat: 'imagery', title: '怀人', x: 400, y: 765,
-        content: '征人念其乡关，女子候于城阙——所思在远道。',
-        source: '《小雅》 · 《郑风》' },
-      { id: 'm_liange', type: 'minor', cat: 'genre', title: '恋歌', x: 543, y: 517,
-        content: '琴瑟友之，悠悠我心——男女相悦之歌。',
-        source: '《诗经》情诗' },
-      { id: 'm_shuoli', type: 'minor', cat: 'genre', title: '说理', x: 257, y: 682,
-        content: '或出以语录，或托之寓言——先秦诸子说理之体。',
-        source: '诸子散文' },
-      { id: 'm_langman', type: 'minor', cat: 'thought', title: '浪漫', x: 543, y: 682,
-        content: '鲲鹏图南，上下求索——“庄骚”并为浪漫主义之源。',
-        source: '文学史通称' },
-      { id: 'm_youhuan', type: 'minor', cat: 'thought', title: '忧患', x: 400, y: 435,
-        content: '哀民生之多艰，人无远虑——圣贤忧道，诗人忧时。',
-        source: '《离骚》 · 《论语》' },
-      { id: 'm_feiniao', type: 'minor', cat: 'imagery', title: '飞鸟', x: 400, y: 560,
-        content: '雎鸠和鸣于河洲，鲲鹏图南而飞——先秦善借飞鸟起情与言志。',
-        source: '《诗经》 · 《庄子》' },
-      { id: 'm_jiaguo', type: 'minor', cat: 'thought', title: '家国', x: 362, y: 625,
-        content: '戍役之哀，放逐之忠——身可离国，心不能忘。',
-        source: '《采薇》 · 《离骚》' },
-      { id: 'm_siwuxie', type: 'minor', cat: 'thought', title: '思无邪', x: 438, y: 625,
-        content: '子曰：《诗》三百，一言以蔽之，曰思无邪。',
-        source: '《论语·为政》' }
+      { id: 'm_zhouchu', type: 'minor', cat: 'genre', title: '周初', x: 320, y: 410,
+        content: '文武既兴，周公营洛——周南召南之音，近古而质。',
+        source: '《诗经》断代' },
+      { id: 'm_xizhou', type: 'minor', cat: 'genre', title: '西周', x: 400, y: 790,
+        content: '宗周盛世之余音，及于厉宣之世——雅者，正也。',
+        source: '《诗经》断代' },
+      { id: 'm_chunqiu', type: 'minor', cat: 'genre', title: '春秋', x: 560, y: 850,
+        content: '王纲解纽，列国竞起——十五国风，多春秋之世。',
+        source: '《诗经》断代' },
+      { id: 'm_jiamu', type: 'minor', cat: 'imagery', title: '名花嘉木', x: 300, y: 330,
+        content: '桃花、荇菜、车前——草木之芳，皆可为赠、为咏。',
+        source: '《诗经》名物' },
+      { id: 'm_qiushui', type: 'minor', cat: 'imagery', title: '秋水', x: 330, y: 600,
+        content: '水滨之草，凝霜而苍——秋水一方，最动遐思。',
+        source: '《诗经》名物' },
+      { id: 'm_houwang', type: 'minor', cat: 'imagery', title: '候望', x: 620, y: 580,
+        content: '登城以候，绕城而望——高城内外，离思最深。',
+        source: '《诗经》情事' },
+      { id: 'm_mingqin', type: 'minor', cat: 'imagery', title: '鸣禽', x: 515, y: 535,
+        content: '鸟兽之鸣，比于人情——求友呼朋，善鸣者情之先声。',
+        source: '《诗经》名物' },
+      { id: 'm_caixie', type: 'minor', cat: 'imagery', title: '采摘', x: 110, y: 620,
+        content: '拾穗盈筐，满载而归——采撷之事，往复成歌。',
+        source: '《诗经》情事' },
+      { id: 'm_hunlian', type: 'minor', cat: 'thought', title: '婚恋', x: 480, y: 595,
+        content: '男女相悦，婚姻以时——贺者咏于归，慕者歌其姝。',
+        source: '《诗经》题材' },
+      { id: 'm_huairen', type: 'minor', cat: 'thought', title: '怀人', x: 440, y: 680,
+        content: '思而不见，候而不至——一寸相思，两地徘徊。',
+        source: '《诗经》题材' },
+      { id: 'm_minsheng', type: 'minor', cat: 'thought', title: '民生疾苦', x: 255, y: 870,
+        content: '征役不止，敛收无厌——饥者歌其食，劳者歌其事。',
+        source: '《诗经》题材' },
+      { id: 'm_liyue', type: 'minor', cat: 'thought', title: '礼乐', x: 590, y: 715,
+        content: '嘉宾燕饮，以乐侑食；婚姻以时，以乐成礼。',
+        source: '《诗经》题材' }
     ];
 
-    // 拓扑（已验证）：大珠 guanju 3 / caiwei 5 / zijin 4 / lunyu 3 / xiaoyao 3 / lisao 3
-    // 小珠均 >=2：shi 4 / wen 2 / cao 3 / chengque 2 / rijiu 2 / wendui 2 / qingsi 2 / jiaguo 2 / chushi 2
-    // 环形拓扑：六珠按时序围环，小珠只连相邻两珠（2-1-2-1-2-1 分布，每大珠恰 3 小珠）
-    // 三角柱网：六珠两两错位成两个三角形（诗经三篇 / 论庄骚三篇），三辐条过心
-    // 每颗大珠的 3 颗小珠，分别通向 3 颗不同的大珠
+    // 拓扑（按需分配）：小珠 >=2 大珠；核心三篇居中，外围六篇成环
     const EDGES = [
-      ['guanju', 'm_chongzhang'], ['caiwei', 'm_chongzhang'],
-      ['caiwei', 'm_huairen'], ['zijin', 'm_huairen'],
-      ['zijin', 'm_liange'], ['guanju', 'm_liange'],
-      ['lunyu', 'm_shuoli'], ['xiaoyao', 'm_shuoli'],
-      ['xiaoyao', 'm_langman'], ['lisao', 'm_langman'],
-      ['lisao', 'm_youhuan'], ['lunyu', 'm_youhuan'],
-      ['guanju', 'm_feiniao'], ['xiaoyao', 'm_feiniao'],
-      ['caiwei', 'm_jiaguo'], ['lisao', 'm_jiaguo'],
-      ['zijin', 'm_siwuxie'], ['lunyu', 'm_siwuxie']
+      ['guanju', 'm_zhouchu'], ['taoyao', 'm_zhouchu'], ['fuyi', 'm_zhouchu'],
+      ['caiwei', 'm_xizhou'], ['luming', 'm_xizhou'],
+      ['jingnv', 'm_chunqiu'], ['jianjia', 'm_chunqiu'], ['zijin', 'm_chunqiu'], ['shuoshu', 'm_chunqiu'],
+      ['guanju', 'm_jiamu'], ['taoyao', 'm_jiamu'], ['fuyi', 'm_jiamu'],
+      ['guanju', 'm_qiushui'], ['jianjia', 'm_qiushui'],
+      ['jingnv', 'm_houwang'], ['zijin', 'm_houwang'],
+      ['guanju', 'm_mingqin'], ['luming', 'm_mingqin'],
+      ['fuyi', 'm_caixie'], ['caiwei', 'm_caixie'],
+      ['guanju', 'm_hunlian'], ['taoyao', 'm_hunlian'], ['jingnv', 'm_hunlian'],
+      ['jianjia', 'm_huairen'], ['zijin', 'm_huairen'],
+      ['caiwei', 'm_minsheng'], ['shuoshu', 'm_minsheng'],
+      ['guanju', 'm_liyue'], ['luming', 'm_liyue']
     ];
+
 
 
     /* =====================================================================
@@ -809,6 +854,9 @@
       if (node.type === 'minor') {
         return neighbors.some(nid => nodeMap[nid].type === 'major' && litNodes.has(nid)) ? 'explorable' : 'locked';
       }
+      // 开局：尚无任何大珠点亮时，任一颗大珠皆可挑战（由玩家自选开局）
+      const anyMajorLit = NODES.some(n => n.type === 'major' && litNodes.has(n.id));
+      if (!anyMajorLit) return ['guanju', 'jianjia', 'jingnv'].includes(node.id) ? 'explorable' : 'locked';
       return neighbors.some(nid => nodeMap[nid].type === 'minor' && litNodes.has(nid)) ? 'explorable' : 'locked';
     }
 
@@ -843,7 +891,7 @@
 
       if (litMajors === majors.length) {
         statusHintEl.textContent = litMinors === minors.length
-          ? '六篇' + minors.length + '珠尽数点亮，文脉贯通'
+          ? majors.length + '篇' + minors.length + '珠尽数点亮，文脉贯通'
           : '六篇大珠已全亮！可继续拾遗剩余小珠';
         if (!victoryShown) {
           victoryShown = true;
@@ -853,7 +901,7 @@
           }, 1700);
         }
       } else {
-        statusHintEl.textContent = '点「小珠」读注即点亮；凭线索挑战「待考」大珠';
+        statusHintEl.textContent = '从「关雎·蒹葭·静女」中任选一篇开局；点「小珠」读注得线索';
       }
     }
 
@@ -1213,7 +1261,7 @@
         '<div class="v-wrap">' +
           '<div class="v-seal seal-stamp">文脉<br>贯通</div>' +
           '<h2 class="v-title">珠联璧合</h2>' +
-          '<p class="v-text">六篇经典已尽数揭晓，素宣之上微金流转。<br>千年文脉，此刻在指尖串珠成网。</p>' +
+          '<p class="v-text">九篇风雅尽数揭晓，素宣之上微金流转。<br>千年诗经，此刻在指尖串珠成网。</p>' +
           '<div class="v-stats">' +
             '<div><div class="v-num">' + litMajors + '/' + totalMajors + '</div><div class="v-label">点亮大珠</div></div>' +
             '<div><div class="v-num">' + litMinors + '/' + totalMinors + '</div><div class="v-label">拾得小珠</div></div>' +
